@@ -330,11 +330,12 @@ O arquivo `render.yaml` já descreve tudo: o site (gratuito) e um banco PostgreS
 2. Crie uma conta em https://render.com entrando com o GitHub.
 3. Clique em **New → Blueprint**, escolha o repositório `a-recepcionista` e clique em **Apply**.
 4. Espere o build terminar (alguns minutos). O endereço aparece no topo, algo como `https://a-recepcionista.onrender.com`.
-5. Para criar o administrador e os dados de demonstração, abra o serviço no Render → **Shell** (só nos planos pagos) ou rode no seu computador apontando para o banco do Render (`DATABASE_URL` copiada em **Connect → External Database URL**):
+5. Os dados de demonstração (passo 9) são criados sozinhos a cada deploy, e os horários dos próximos 14 dias se renovam junto. As contas de demonstração ficam abertas a quem visitar o site, por isso os dados são todos fictícios.
+6. Para criar um administrador, rode no seu computador apontando para o banco do Render (`DATABASE_URL` copiada no painel do banco, em **Connect → External Database URL**):
 
    ```
+   $env:DATABASE_URL = "cole-aqui-o-endereço"
    python manage.py createsuperuser
-   python manage.py popular_demo
    ```
 
 Bom saber sobre o plano gratuito:
