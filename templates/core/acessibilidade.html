@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acessibilidade — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<article class="texto-longo">
+  <h1>Acessibilidade</h1>
+  <p>O A Recepcionista foi feito pensando em pessoas idosas e em quem tem pouca familiaridade com tecnologia. Estes são os recursos que você encontra em todas as páginas:</p>
+
+  <h2>Para enxergar melhor</h2>
+  <ul>
+    <li><strong>Letra maior e letra menor</strong>, no topo da página. São quatro tamanhos, e a escolha fica guardada no seu navegador.</li>
+    <li><strong>Modo escuro</strong>, também no topo, para quem se incomoda com tela muito clara.</li>
+    <li>Cores com bom contraste. As situações das consultas sempre aparecem escritas, e não só pela cor.</li>
+  </ul>
+
+  <h2>Para tocar e navegar com facilidade</h2>
+  <ul>
+    <li>Botões grandes, fáceis de tocar no celular.</li>
+    <li>Horários aparecem como botões: você não precisa digitar datas.</li>
+    <li>Antes de cancelar ou apagar algo, o sistema sempre pede confirmação.</li>
+    <li>Dá para usar tudo só com o teclado: a tecla <kbd>Tab</kbd> avança e o item escolhido fica destacado. O primeiro link de cada página é “Pular para o conteúdo”.</li>
+  </ul>
+
+  <h2>Para quem usa leitor de tela</h2>
+  <ul>
+    <li>Todos os campos têm nome, e os erros são lidos junto com o campo.</li>
+    <li>Quando um formulário tem erro, o foco vai para a lista do que precisa ser corrigido.</li>
+    <li>Na assistente virtual, o botão “Ouvir a mensagem” lê a fala em voz alta (quando o navegador tem voz em português).</li>
+  </ul>
+
+  <h2>Ajuda de um familiar</h2>
+  <p>Se preferir, um familiar pode acompanhar suas consultas e até marcar por você, desde que você autorize. Veja em <a href="{% url 'assistente:conversa' %}?passo=duvida&amp;id=familiar">Um familiar pode me ajudar?</a></p>
+
+  <h2>Encontrou alguma dificuldade?</h2>
+  <p>Este é um projeto escolar em construção. Conte para a equipe o que foi difícil: isso ajuda a melhorar.</p>
+</article>
+{% endblock %}

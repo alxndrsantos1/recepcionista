@@ -1,0 +1,20 @@
+{% load ui %}
+{% comment %}
+  Desenha UM campo de formulário de forma acessível:
+  rótulo em cima, texto de ajuda, mensagens de erro e o campo.
+  O filtro "acessivel" liga o campo à ajuda e ao erro (aria-describedby),
+  para o leitor de tela ler tudo junto.
+  Uso:  {% include "partials/campo.html" with campo=form.email %}
+{% endcomment %}
+<div class="campo{% if campo.errors %} campo--erro{% endif %}">
+  <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required %} <span class="campo__opcional">(opcional)</span>{% endif %}</label>
+  {% if campo.help_text %}
+    <div class="campo__ajuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text|safe }}</div>
+  {% endif %}
+  {% if campo.errors %}
+    <div class="campo__erro" id="{{ campo.auto_id }}_erro">
+      {% for erro in campo.errors %}<p>{{ erro }}</p>{% endfor %}
+    </div>
+  {% endif %}
+  {{ campo|acessivel }}
+</div>

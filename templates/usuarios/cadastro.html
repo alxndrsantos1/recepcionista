@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block titulo %}Criar conta — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-pagina">
+  <h1>Criar sua conta</h1>
+  <p>Leva menos de dois minutos. Não pedimos nenhuma informação sobre a sua saúde.</p>
+  <p>É uma clínica? <a href="{% url 'clinicas:cadastrar' %}">Cadastre a clínica aqui</a>.</p>
+
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "partials/erros_formulario.html" %}
+
+      {% include "partials/campo_escolha.html" with campo=form.tipo %}
+      {% include "partials/campo.html" with campo=form.nome %}
+      {% include "partials/campo.html" with campo=form.email %}
+      {% include "partials/campo.html" with campo=form.telefone %}
+      {% include "partials/campo.html" with campo=form.password1 %}
+      {% include "partials/campo.html" with campo=form.password2 %}
+
+      <label class="mostrar-senha"><input type="checkbox" data-mostrar-senha> Mostrar as senhas</label>
+
+      {% if form.aceite_termos.errors %}
+        <div class="campo__erro" id="{{ form.aceite_termos.auto_id }}_erro">{% for erro in form.aceite_termos.errors %}<p>{{ erro }}</p>{% endfor %}</div>
+      {% endif %}
+      <div class="campo-marcar{% if form.aceite_termos.errors %} campo--erro{% endif %}">
+        {{ form.aceite_termos }}
+        <label for="{{ form.aceite_termos.id_for_label }}">
+          Li e concordo com a <a href="{% url 'core:privacidade' %}" target="_blank" rel="noopener">política de privacidade</a> (abre em outra aba).
+        </label>
+      </div>
+
+      <button type="submit" class="botao botao--largo">Criar minha conta</button>
+    </form>
+  </div>
+
+  <p class="formulario__rodape">Já tem conta? <a href="{% url 'usuarios:entrar' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Entrar</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulo %}Dados da clínica — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>Dados da clínica</h1>
+  <p class="lead">Estas informações aparecem para os pacientes na página da clínica.</p>
+</div>
+{% if clinica %}{% include "clinicas/gestao/_menu.html" %}{% endif %}
+
+<div class="formulario-pagina formulario-pagina--larga">
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+      {% include "partials/campo.html" with campo=form.nome %}
+      {% include "partials/campo.html" with campo=form.descricao %}
+      <div class="grade-campos">
+        {% include "partials/campo.html" with campo=form.telefone %}
+        {% include "partials/campo.html" with campo=form.email_contato %}
+      </div>
+      {% include "partials/campo.html" with campo=form.endereco %}
+      <div class="grade-campos grade-campos--3">
+        {% include "partials/campo.html" with campo=form.bairro %}
+        {% include "partials/campo.html" with campo=form.cidade %}
+        {% include "partials/campo.html" with campo=form.uf %}
+      </div>
+      {% include "partials/campo.html" with campo=form.acessibilidade %}
+      <button type="submit" class="botao">Salvar os dados</button>
+      {% if clinica %}<a class="botao botao--secundario" href="{% url 'clinicas:detalhe' clinica.pk %}">Ver como os pacientes veem</a>{% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

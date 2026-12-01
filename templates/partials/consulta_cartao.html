@@ -1,0 +1,28 @@
+{% comment %}
+  Cartão de UMA consulta, usado nas listas e nos painéis.
+  Variáveis: ag (o agendamento); para_clinica (mostra o paciente em vez da clínica);
+  mostrar_paciente (para familiares: mostra de quem é a consulta).
+{% endcomment %}
+<article class="consulta">
+  <div class="consulta__data" aria-hidden="true">
+    <span class="consulta__dia">{{ ag.horario.inicio|date:"d" }}</span>
+    <span class="consulta__mes">{{ ag.horario.inicio|date:"M" }}</span>
+  </div>
+  <div class="consulta__info">
+    <h3 class="consulta__titulo"><a href="{% url 'agendamentos:detalhe' ag.pk %}">{{ ag.servico.nome }}</a></h3>
+    <p class="consulta__quando">{{ ag.horario.inicio|date:"l, d \d\e F"|lower|capfirst }}, às {{ ag.horario.inicio|time:"H:i" }}</p>
+    <p class="consulta__onde">
+      {% if para_clinica %}
+        Paciente: <strong>{{ ag.paciente.nome }}</strong> · com {{ ag.horario.profissional.nome }}
+      {% else %}
+        {{ ag.servico.clinica.nome }} · com {{ ag.horario.profissional.nome }}
+        {% if mostrar_paciente and ag.paciente != user %}<br>Para: <strong>{{ ag.paciente.nome }}</strong>{% endif %}
+      {% endif %}
+    </p>
+    {% include "partials/status.html" %}
+    {% if ag.servico.eh_online %}<span class="status status--neutro">Online</span>{% endif %}
+  </div>
+  <div class="consulta__acoes">
+    <a class="botao botao--secundario botao--pequeno" href="{% url 'agendamentos:detalhe' ag.pk %}">Ver detalhes<span class="visualmente-oculto"> de {{ ag.servico.nome }} em {{ ag.horario.inicio|date:"d/m" }}</span></a>
+  </div>
+</article>

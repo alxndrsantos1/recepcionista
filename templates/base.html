@@ -1,0 +1,123 @@
+{% load static %}<!DOCTYPE html>
+{% comment %}
+  base.html — o "molde" de todas as páginas.
+  Ele desenha o que se repete em todo lugar: barra de acessibilidade, topo,
+  mensagens, aviso de demonstração e rodapé. Cada página preenche só o
+  bloco "conteudo" (e o "titulo", que aparece na aba do navegador).
+
+  Segurança: não há JavaScript escrito dentro do HTML. Todo script vem de
+  arquivos da pasta static/js. Isso permite a regra CSP (core/middleware.py),
+  que impede o navegador de rodar scripts injetados.
+{% endcomment %}
+<html lang="pt-BR" data-tema="claro" data-fonte="2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}A Recepcionista{% endblock %}</title>
+  <meta name="description" content="A Recepcionista ajuda pessoas idosas e quem tem pouca familiaridade com tecnologia a encontrar clínicas e marcar consultas.">
+  {# Aplica o tamanho da letra e o tema escolhidos ANTES de a página aparecer (sem "piscar"). #}
+  <script src="{% static 'js/tema.js' %}"></script>
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'img/logo-192.png' %}">
+  <link rel="preload" href="{% static 'fonts/poppins-regular.woff' %}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+  <script src="{% static 'js/acessibilidade.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="barra-acessibilidade">
+    <div class="container">
+      <a class="barra-acessibilidade__link" href="{% url 'core:acessibilidade' %}">Acessibilidade</a>
+      <div class="ajuste" role="group" aria-label="Tamanho da letra">
+        <button type="button" class="ajuste__botao" data-acao="letra-menor">Letra menor</button>
+        <button type="button" class="ajuste__botao" data-acao="letra-maior">Letra maior</button>
+      </div>
+      <div class="ajuste">
+        <button type="button" class="ajuste__botao" data-acao="tema" aria-pressed="false">Modo escuro</button>
+      </div>
+    </div>
+  </div>
+  <p id="anuncio-acessibilidade" class="visualmente-oculto" role="status" aria-live="polite"></p>
+
+  {% with ns=request.resolver_match.namespace nome_url=request.resolver_match.url_name %}
+  <header class="topo">
+    <div class="container">
+      <a class="marca" href="{% url 'core:home' %}">
+        <img src="{% static 'img/logo-192.png' %}" alt="" width="48" height="48">
+        A Recepcionista
+      </a>
+      <nav aria-label="Menu principal">
+        <ul class="menu">
+          {% if user.is_authenticated %}
+            <li class="menu__usuario">Olá, {{ user.get_short_name }}</li>
+            {% if user.pode_marcar_consultas %}
+              <li><a class="menu__link" href="{% url 'assistente:conversa' %}?passo=marcar"{% if ns == 'assistente' %} aria-current="page"{% endif %}>Marcar consulta</a></li>
+              <li><a class="menu__link" href="{% url 'agendamentos:lista' %}"{% if ns == 'agendamentos' %} aria-current="page"{% endif %}>{% if user.eh_familiar %}Consultas{% else %}Minhas consultas{% endif %}</a></li>
+              {% if user.eh_familiar %}<li><a class="menu__link" href="{% url 'usuarios:familiares' %}"{% if nome_url == 'familiares' %} aria-current="page"{% endif %}>Familiares</a></li>{% endif %}
+            {% elif user.eh_clinica %}
+              <li><a class="menu__link" href="{% url 'agendamentos:lista' %}"{% if ns == 'agendamentos' %} aria-current="page"{% endif %}>Consultas</a></li>
+              <li><a class="menu__link" href="{% url 'clinicas:horarios' %}"{% if ns == 'clinicas' %} aria-current="page"{% endif %}>Minha clínica</a></li>
+            {% elif user.is_staff %}
+              <li><a class="menu__link" href="{% url 'admin:index' %}">Administração</a></li>
+            {% endif %}
+            <li>
+              <a class="menu__link" href="{% url 'avisos' %}"{% if nome_url == 'avisos' %} aria-current="page"{% endif %}>
+                Avisos{% if avisos_nao_lidos %} <span class="contador">{{ avisos_nao_lidos }}<span class="visualmente-oculto"> novo{{ avisos_nao_lidos|pluralize }}</span></span>{% endif %}
+              </a>
+            </li>
+            <li><a class="menu__link" href="{% url 'core:painel' %}"{% if nome_url == 'painel' %} aria-current="page"{% endif %}>Meu painel</a></li>
+            <li>
+              {# Sair precisa ser um formulário POST: protege contra links maliciosos. #}
+              <form method="post" action="{% url 'usuarios:sair' %}">
+                {% csrf_token %}
+                <button type="submit" class="botao-link">Sair</button>
+              </form>
+            </li>
+          {% else %}
+            <li><a class="menu__link" href="{% url 'clinicas:lista' %}"{% if ns == 'clinicas' %} aria-current="page"{% endif %}>Clínicas</a></li>
+            <li><a class="menu__link" href="{% url 'assistente:conversa' %}"{% if ns == 'assistente' %} aria-current="page"{% endif %}>Assistente</a></li>
+            <li><a class="menu__link" href="{% url 'usuarios:entrar' %}"{% if nome_url == 'entrar' %} aria-current="page"{% endif %}>Entrar</a></li>
+            <li><a class="botao" href="{% url 'usuarios:cadastro' %}">Criar conta</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  {% endwith %}
+
+  <main id="conteudo" class="conteudo" tabindex="-1">
+    <div class="container">
+      {% if messages %}
+        <div class="mensagens" role="status" aria-live="polite">
+          {% for message in messages %}
+            <p class="mensagem mensagem--{{ message.tags }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block conteudo %}{% endblock %}
+    </div>
+  </main>
+
+  <div class="aviso-demo">
+    <div class="container">
+      <p><strong>Versão de demonstração</strong> de um Trabalho de Conclusão de Curso. As clínicas de demonstração são fictícias. Não use para marcar consultas de verdade.</p>
+    </div>
+  </div>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>A Recepcionista<br>TCC do curso Técnico em Desenvolvimento de Sistemas, 2026</p>
+      <ul class="rodape__links">
+        <li><a href="{% url 'clinicas:lista' %}">Clínicas</a></li>
+        <li><a href="{% url 'assistente:conversa' %}?passo=duvidas">Dúvidas frequentes</a></li>
+        <li><a href="{% url 'clinicas:cadastrar' %}">Cadastrar minha clínica</a></li>
+        <li><a href="{% url 'core:privacidade' %}">Política de privacidade</a></li>
+        <li><a href="{% url 'core:acessibilidade' %}">Acessibilidade</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

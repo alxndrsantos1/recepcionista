@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block titulo %}Painel da clínica — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+{% if not clinica %}
+  <div class="pagina-cabecalho">
+    <h1>{{ saudacao }}, {{ user.get_short_name }}!</h1>
+    <p class="lead">Sua conta de clínica ainda não tem os dados da clínica.</p>
+  </div>
+  <p><a class="botao" href="{% url 'clinicas:dados' %}">Preencher os dados da clínica</a></p>
+{% else %}
+<div class="pagina-cabecalho">
+  <h1>{{ clinica.nome }}</h1>
+  <p class="lead">{{ saudacao }}, {{ user.get_short_name }}. Veja os pedidos e a agenda.</p>
+</div>
+
+{% include "clinicas/gestao/_menu.html" %}
+
+{% if not clinica.aprovada %}
+  <div class="aviso-caixa aviso-caixa--alerta">
+    <p><strong>Sua clínica está aguardando aprovação.</strong> Enquanto isso, ela não aparece para os pacientes. Aproveite para cadastrar profissionais, serviços e horários.</p>
+  </div>
+{% endif %}
+
+{% if faltando.profissionais or faltando.servicos or faltando.horarios %}
+  <section class="aviso-caixa aviso-caixa--info" aria-labelledby="primeiros-passos">
+    <h2 id="primeiros-passos">Primeiros passos</h2>
+    <ol class="checklist">
+      <li class="{% if not faltando.profissionais %}feito{% endif %}"><a href="{% url 'clinicas:profissionais' %}">Cadastrar os profissionais</a>{% if not faltando.profissionais %} <span class="visualmente-oculto">(feito)</span>{% endif %}</li>
+      <li class="{% if not faltando.servicos %}feito{% endif %}"><a href="{% url 'clinicas:servicos' %}">Cadastrar os serviços</a>{% if not faltando.servicos %} <span class="visualmente-oculto">(feito)</span>{% endif %}</li>
+      <li class="{% if not faltando.horarios %}feito{% endif %}"><a href="{% url 'clinicas:abrir_horarios' %}">Abrir horários na agenda</a>{% if not faltando.horarios %} <span class="visualmente-oculto">(feito)</span>{% endif %}</li>
+    </ol>
+  </section>
+{% endif %}
+
+<ul class="numeros">
+  <li><strong>{{ pedidos|length }}</strong> pedido{{ pedidos|length|pluralize }} aguardando resposta</li>
+  <li><strong>{{ hoje|length }}</strong> consulta{{ hoje|length|pluralize }} hoje</li>
+  <li><strong>{{ horarios_livres }}</strong> horário{{ horarios_livres|pluralize }} livre{{ horarios_livres|pluralize }} nos próximos dias</li>
+</ul>
+
+<section class="cartao secao-cartao" aria-labelledby="pedidos">
+  <h2 id="pedidos">Pedidos aguardando resposta</h2>
+  {% for ag in pedidos %}
+    <article class="consulta">
+      <div class="consulta__data" aria-hidden="true">
+        <span class="consulta__dia">{{ ag.horario.inicio|date:"d" }}</span>
+        <span class="consulta__mes">{{ ag.horario.inicio|date:"M" }}</span>
+      </div>
+      <div class="consulta__info">
+        <h3 class="consulta__titulo"><a href="{% url 'agendamentos:detalhe' ag.pk %}">{{ ag.paciente.nome }}</a></h3>
+        <p class="consulta__quando">{{ ag.servico.nome }} · {{ ag.horario.inicio|date:"l, d/m"|capfirst }} às {{ ag.horario.inicio|time:"H:i" }} · {{ ag.horario.profissional.nome }}</p>
+        {% if ag.observacao %}<p class="consulta__onde">Recado: “{{ ag.observacao }}”</p>{% endif %}
+      </div>
+      <div class="consulta__acoes">
+        <form method="post" action="{% url 'agendamentos:acao_da_clinica' ag.pk 'confirmar' %}">
+          {% csrf_token %}<input type="hidden" name="voltar" value="painel">
+          <button type="submit" class="botao botao--pequeno">Confirmar<span class="visualmente-oculto"> o pedido de {{ ag.paciente.nome }}</span></button>
+        </form>
+        <a class="botao botao--secundario botao--pequeno" href="{% url 'agendamentos:detalhe' ag.pk %}">Responder com mensagem<span class="visualmente-oculto"> para {{ ag.paciente.nome }}</span></a>
+      </div>
+    </article>
+  {% empty %}
+    <p class="vazio">Nenhum pedido esperando. Tudo em dia!</p>
+  {% endfor %}
+</section>
+
+<div class="grade-2">
+  <section class="cartao" aria-labelledby="agenda-hoje">
+    <h2 id="agenda-hoje">Agenda de hoje</h2>
+    {% for ag in hoje %}
+      {% include "partials/consulta_cartao.html" with para_clinica=True %}
+    {% empty %}
+      <p class="vazio">Nenhuma consulta confirmada para hoje.</p>
+    {% endfor %}
+    {% if para_concluir %}<p class="aviso-caixa aviso-caixa--info">Consultas confirmadas que já passaram e ainda podem ser registradas como realizadas: <strong>{{ para_concluir }}</strong>. <a href="{% url 'agendamentos:lista' %}?ver=anteriores">Ver consultas anteriores</a>.</p>{% endif %}
+  </section>
+  <section class="cartao" aria-labelledby="proximas">
+    <h2 id="proximas">Próximas confirmadas</h2>
+    {% for ag in proximas %}
+      {% include "partials/consulta_cartao.html" with para_clinica=True %}
+    {% empty %}
+      <p class="vazio">Nenhuma consulta confirmada nos próximos dias.</p>
+    {% endfor %}
+    <p><a href="{% url 'agendamentos:lista' %}">Ver todas as consultas</a></p>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

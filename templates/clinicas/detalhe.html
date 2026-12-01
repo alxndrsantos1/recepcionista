@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block titulo %}{{ clinica.nome }} — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<nav class="migalhas" aria-label="Você está em"><a href="{% url 'clinicas:lista' %}">Clínicas</a> <span aria-hidden="true">›</span> <span aria-current="page">{{ clinica.nome }}</span></nav>
+
+<div class="pagina-cabecalho">
+  <h1>{{ clinica.nome }}</h1>
+  {% if clinica.demonstracao %}<span class="status status--neutro">Clínica fictícia de demonstração</span>{% endif %}
+  {% if eh_dona and not clinica.aprovada %}<p class="aviso-caixa aviso-caixa--alerta">Prévia: sua clínica ainda não foi aprovada, então só você vê esta página.</p>{% endif %}
+  {% if clinica.descricao %}<p class="lead">{{ clinica.descricao }}</p>{% endif %}
+</div>
+
+<div class="grade-2 grade-2--larga-esquerda">
+  <section aria-labelledby="servicos">
+    <h2 id="servicos">Serviços</h2>
+    <ul class="lista-cartoes">
+      {% for item in servicos %}
+        {% with s=item.servico %}
+        <li class="cartao servico-cartao">
+          <h3 class="servico-cartao__nome">{{ s.nome }}</h3>
+          {% if s.descricao %}<p>{{ s.descricao }}</p>{% endif %}
+          <dl class="dados dados--linha">
+            <div><dt>Tipo</dt><dd>{{ s.especialidade }}</dd></div>
+            <div><dt>Duração</dt><dd>{{ s.duracao_em_texto }}</dd></div>
+            <div><dt>Como</dt><dd>{{ s.get_modalidade_display }}</dd></div>
+            <div><dt>Valor</dt><dd>{{ s.preco|reais }}</dd></div>
+          </dl>
+          {% if s.orientacoes %}<p class="servico-cartao__orientacao"><strong>Orientação:</strong> {{ s.orientacoes }}</p>{% endif %}
+          {% if item.proximo %}
+            <p class="servico-cartao__proximo">{% include "partials/icone.html" with nome="relogio" %} Próximo horário livre: <strong>{{ item.proximo.inicio|date:"l, d/m"|capfirst }} às {{ item.proximo.inicio|time:"H:i" }}</strong></p>
+            {% if not user.is_authenticated or user.pode_marcar_consultas %}
+              <a class="botao" href="{% url 'agendamentos:escolher_horario' s.pk %}">Ver horários e marcar<span class="visualmente-oculto">: {{ s.nome }}</span></a>
+            {% endif %}
+          {% else %}
+            <p class="servico-cartao__proximo">Sem horários livres no momento.</p>
+          {% endif %}
+        </li>
+        {% endwith %}
+      {% empty %}
+        <li class="vazio">Esta clínica ainda não cadastrou serviços.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <aside class="pilha" aria-label="Informações da clínica">
+    <section class="cartao" aria-labelledby="contato">
+      <h2 id="contato">Onde fica e contato</h2>
+      <p>{% include "partials/icone.html" with nome="local" %} {{ clinica.endereco_completo }}</p>
+      <p>{% include "partials/icone.html" with nome="telefone" %} <a href="tel:{{ clinica.telefone|cut:' '|cut:'('|cut:')'|cut:'-' }}">{{ clinica.telefone }}</a></p>
+      {% if clinica.email_contato %}<p>E-mail: <a href="mailto:{{ clinica.email_contato }}">{{ clinica.email_contato }}</a></p>{% endif %}
+      {% if clinica.acessibilidade %}<p><strong>Acessibilidade do local:</strong> {{ clinica.acessibilidade }}</p>{% endif %}
+    </section>
+    <section class="cartao" aria-labelledby="profissionais">
+      <h2 id="profissionais">Profissionais</h2>
+      <ul class="lista-simples">
+        {% for p in profissionais %}
+          <li><strong>{{ p.nome }}</strong><br><small>{{ p.especialidade }} · {{ p.registro }}</small>{% if p.apresentacao %}<br>{{ p.apresentacao }}{% endif %}</li>
+        {% empty %}
+          <li>Nenhum profissional cadastrado.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

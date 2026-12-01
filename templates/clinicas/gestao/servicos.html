@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block titulo %}Serviços — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho pagina-cabecalho--acoes">
+  <div>
+    <h1>Serviços</h1>
+    <p class="lead">O que a {{ clinica.nome }} oferece. Cada serviço mostra os horários livres dos profissionais que o fazem.</p>
+  </div>
+  <a class="botao" href="{% url 'clinicas:servico_novo' %}">{% include "partials/icone.html" with nome="mais" %} Cadastrar serviço</a>
+</div>
+{% include "clinicas/gestao/_menu.html" %}
+
+<ul class="lista-cartoes">
+  {% for s in servicos %}
+    <li class="cartao item-gestao{% if not s.ativo %} item-gestao--inativo{% endif %}">
+      <div>
+        <h2 class="item-gestao__titulo">{{ s.nome }}</h2>
+        <p>{{ s.especialidade }} · {{ s.duracao_em_texto }} · {{ s.get_modalidade_display }} · {{ s.preco|reais }}</p>
+        <p>Com: {% for p in s.profissionais.all %}{{ p.nome }}{% if not forloop.last %}, {% endif %}{% empty %}<strong>nenhum profissional</strong>{% endfor %}</p>
+        {% if not s.ativo %}<span class="status status--cancelado">Escondido dos pacientes</span>{% endif %}
+      </div>
+      <a class="botao botao--secundario botao--pequeno" href="{% url 'clinicas:servico_editar' s.pk %}">Editar<span class="visualmente-oculto"> {{ s.nome }}</span></a>
+    </li>
+  {% empty %}
+    <li class="vazio">Nenhum serviço cadastrado ainda.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

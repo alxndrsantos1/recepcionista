@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block titulo %}Consulta — {{ ag.servico.nome }} — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<nav class="migalhas" aria-label="Você está em"><a href="{% url 'agendamentos:lista' %}">Consultas</a> <span aria-hidden="true">›</span> <span aria-current="page">{{ ag.servico.nome }}</span></nav>
+
+<div class="pagina-cabecalho">
+  <h1>{{ ag.servico.nome }}</h1>
+  <p class="lead">{{ ag.horario.inicio|date:"l, d \d\e F"|lower|capfirst }}, às {{ ag.horario.inicio|time:"H:i" }}</p>
+  <p class="status-grande">Situação: {% include "partials/status.html" %}</p>
+</div>
+
+{% if ag.remarcado_para %}
+  <p class="aviso-caixa aviso-caixa--info">Esta consulta foi remarcada. <a href="{% url 'agendamentos:detalhe' ag.remarcado_para.pk %}">Ver o novo horário</a>.</p>
+{% endif %}
+{% if ag.remarcado_de %}
+  <p class="aviso-caixa aviso-caixa--info">Este pedido substitui a consulta de {{ ag.remarcado_de.horario.inicio|date:"d/m" }} às {{ ag.remarcado_de.horario.inicio|time:"H:i" }}.</p>
+{% endif %}
+
+<div class="grade-2 grade-2--larga-esquerda">
+  <div class="pilha">
+    <section class="cartao" aria-labelledby="dados-consulta">
+      <h2 id="dados-consulta">Dados da consulta</h2>
+      {% include "agendamentos/_resumo.html" with servico=ag.servico horario=ag.horario %}
+      <dl class="dados">
+        <div><dt>Paciente</dt><dd>{{ ag.paciente.nome }}{% if papel == 'clinica' %}<br><small>{{ ag.paciente.email }}{% if ag.paciente.telefone %} · {{ ag.paciente.telefone }}{% endif %}</small>{% endif %}</dd></div>
+        {% if ag.criado_por and ag.criado_por != ag.paciente %}<div><dt>Pedido feito por</dt><dd>{{ ag.criado_por.nome }} (familiar autorizado)</dd></div>{% endif %}
+        {% if ag.observacao %}<div><dt>Recado para a clínica</dt><dd>“{{ ag.observacao }}”</dd></div>{% endif %}
+        {% if ag.mensagem_clinica %}<div><dt>Mensagem da clínica</dt><dd>“{{ ag.mensagem_clinica }}”</dd></div>{% endif %}
+        {% if papel != 'clinica' %}<div><dt>Telefone da clínica</dt><dd><a href="tel:{{ ag.servico.clinica.telefone|cut:' '|cut:'('|cut:')'|cut:'-' }}">{{ ag.servico.clinica.telefone }}</a></dd></div>{% endif %}
+      </dl>
+    </section>
+
+    {% if acoes %}
+    <section class="cartao" aria-labelledby="o-que-fazer">
+      <h2 id="o-que-fazer">O que você pode fazer</h2>
+
+      {% if 'confirmar' in acoes %}
+        <form method="post" action="{% url 'agendamentos:acao_da_clinica' ag.pk 'confirmar' %}" class="acao-bloco" novalidate>
+          {% csrf_token %}
+          {% include "partials/campo.html" with campo=form_mensagem.mensagem %}
+          <div class="acoes">
+            <button type="submit" class="botao">{% include "partials/icone.html" with nome="check" %} Confirmar a consulta</button>
+            <button type="submit" class="botao botao--perigo" formaction="{% url 'agendamentos:acao_da_clinica' ag.pk 'recusar' %}">Recusar o pedido</button>
+          </div>
+          <p class="campo__ajuda">A mensagem é opcional e vai junto com a resposta (confirmação ou recusa).</p>
+        </form>
+      {% endif %}
+
+      {% if 'concluir' in acoes %}
+        <form method="post" action="{% url 'agendamentos:acao_da_clinica' ag.pk 'concluir' %}" class="acao-bloco">
+          {% csrf_token %}
+          <p>O horário desta consulta já chegou. Se o atendimento aconteceu, registre:</p>
+          <button type="submit" class="botao">Registrar como realizada</button>
+        </form>
+      {% endif %}
+
+      <div class="acoes">
+        {% if 'remarcar' in acoes %}<a class="botao botao--secundario" href="{% url 'agendamentos:remarcar' ag.pk %}">{% include "partials/icone.html" with nome="relogio" %} Trocar o horário</a>{% endif %}
+        {% if 'cancelar' in acoes %}<a class="botao botao--perigo" href="{% url 'agendamentos:cancelar' ag.pk %}">{% include "partials/icone.html" with nome="cancelar" %} Cancelar a consulta</a>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+  <section class="cartao" aria-labelledby="historico">
+    <h2 id="historico">Histórico</h2>
+    <ol class="linha-do-tempo">
+      {% for h in historico %}
+        <li>
+          <strong>{{ h.status_novo_display }}</strong>
+          <span class="linha-do-tempo__quando">{{ h.criado_em|date:"d/m/Y \à\s H:i" }}{% if h.autor %} · por {{ h.autor.nome }}{% endif %}</span>
+          {% if h.observacao %}<span class="linha-do-tempo__obs">{{ h.observacao }}</span>{% endif %}
+        </li>
+      {% empty %}
+        <li>Sem registros.</li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}

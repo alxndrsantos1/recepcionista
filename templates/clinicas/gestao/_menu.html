@@ -1,0 +1,13 @@
+{# Menu da área de gestão da clínica. aria-current marca a página aberta. #}
+{% with nome=request.resolver_match.url_name %}
+<nav class="subnav" aria-label="Gestão da clínica">
+  <ul>
+    <li><a href="{% url 'core:painel' %}"{% if nome == 'painel' %} aria-current="page"{% endif %}>Resumo</a></li>
+    <li><a href="{% url 'agendamentos:lista' %}"{% if request.resolver_match.namespace == 'agendamentos' %} aria-current="page"{% endif %}>Consultas</a></li>
+    <li><a href="{% url 'clinicas:horarios' %}"{% if nome == 'horarios' or nome == 'abrir_horarios' %} aria-current="page"{% endif %}>Horários</a></li>
+    <li><a href="{% url 'clinicas:servicos' %}"{% if nome == 'servicos' or nome == 'servico_novo' or nome == 'servico_editar' %} aria-current="page"{% endif %}>Serviços</a></li>
+    <li><a href="{% url 'clinicas:profissionais' %}"{% if nome == 'profissionais' or nome == 'profissional_novo' or nome == 'profissional_editar' %} aria-current="page"{% endif %}>Profissionais</a></li>
+    <li><a href="{% url 'clinicas:dados' %}"{% if nome == 'dados' %} aria-current="page"{% endif %}>Dados da clínica</a></li>
+  </ul>
+</nav>
+{% endwith %}

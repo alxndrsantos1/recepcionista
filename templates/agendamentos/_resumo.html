@@ -1,0 +1,13 @@
+{% load ui %}
+{# Resumo de uma consulta (antes de pedir ou no detalhe). Variáveis: servico, horario. #}
+<dl class="dados">
+  <div><dt>Atendimento</dt><dd>{{ servico.nome }}</dd></div>
+  <div><dt>Clínica</dt><dd>{{ servico.clinica.nome }}</dd></div>
+  <div><dt>Profissional</dt><dd>{{ horario.profissional.nome }}</dd></div>
+  <div><dt>Dia</dt><dd>{{ horario.inicio|date:"l, d \d\e F \d\e Y"|lower|capfirst }}</dd></div>
+  <div><dt>Horário</dt><dd>{{ horario.inicio|time:"H:i" }} (duração de {{ servico.duracao_em_texto }})</dd></div>
+  <div><dt>Como</dt><dd>{{ servico.get_modalidade_display }}</dd></div>
+  {% if not servico.eh_online %}<div><dt>Endereço</dt><dd>{{ servico.clinica.endereco_completo }}</dd></div>{% endif %}
+  <div><dt>Valor</dt><dd>{{ servico.preco|reais }}{% if servico.preco is not None %} (pago diretamente na clínica){% endif %}</dd></div>
+  {% if servico.orientacoes %}<div><dt>Orientação</dt><dd>{{ servico.orientacoes }}</dd></div>{% endif %}
+</dl>

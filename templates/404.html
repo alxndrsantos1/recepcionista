@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titulo %}Página não encontrada — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-pagina pagina-erro">
+  <h1>Não encontramos esta página</h1>
+  <p>O endereço pode estar errado, ou a página não existe mais. Também pode ser algo que a sua conta não tem permissão para ver.</p>
+  <div class="acoes">
+    <a class="botao" href="{% url 'core:home' %}">Ir para o início</a>
+    {% if user.is_authenticated %}<a class="botao botao--secundario" href="{% url 'core:painel' %}">Ir para o meu painel</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

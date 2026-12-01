@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block titulo %}Avisos — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>Avisos</h1>
+  <p class="lead">Tudo o que mudou nas suas consultas aparece aqui. Não enviamos e-mail nem SMS.</p>
+</div>
+
+<ul class="avisos">
+  {% for aviso in avisos %}
+    <li class="aviso{% if aviso.pk in novos %} aviso--novo{% endif %}">
+      {% include "partials/icone.html" with nome="sino" %}
+      <div>
+        {% if aviso.pk in novos %}<span class="status status--solicitado">Novo</span>{% endif %}
+        <p>{{ aviso.texto }}</p>
+        <p class="aviso__rodape"><small>{{ aviso.criada_em|date:"d/m/Y \à\s H:i" }}</small>{% if aviso.link %} · <a href="{{ aviso.link }}">Abrir</a>{% endif %}</p>
+      </div>
+    </li>
+  {% empty %}
+    <li class="vazio cartao">Nenhum aviso por enquanto.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

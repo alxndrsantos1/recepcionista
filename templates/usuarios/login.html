@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block titulo %}Entrar — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-pagina">
+  <h1>Entrar</h1>
+  <p>Use o e-mail e a senha que você cadastrou.</p>
+
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}{# código secreto que protege o formulário contra envio falsificado #}
+
+      {% if form.non_field_errors %}
+        <div class="erro-geral" role="alert" tabindex="-1" data-focar>
+          {% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% include "partials/campo.html" with campo=form.username %}
+      {% include "partials/campo.html" with campo=form.password %}
+
+      <label class="mostrar-senha"><input type="checkbox" data-mostrar-senha> Mostrar a senha</label>
+
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="botao botao--largo">Entrar</button>
+    </form>
+  </div>
+
+  <p class="formulario__rodape">Ainda não tem conta? <a href="{% url 'usuarios:cadastro' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Criar conta</a></p>
+  <p class="formulario__rodape">Esqueceu a senha? Peça ajuda ao administrador do sistema, que pode cadastrar uma senha nova para você.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cadastrar minha clínica — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-pagina formulario-pagina--larga">
+  <h1>Cadastrar minha clínica</h1>
+  <p>Já tem cadastro? <a href="{% url 'usuarios:entrar' %}">Entrar</a>.</p>
+  <p>Depois do cadastro, você organiza profissionais, serviços e horários. A clínica passa a aparecer para os pacientes quando o administrador do sistema conferir e aprovar os dados.</p>
+
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+
+      <fieldset class="grupo">
+        <legend>Sobre você (quem vai administrar a conta)</legend>
+        {% include "partials/campo.html" with campo=form.nome %}
+        {% include "partials/campo.html" with campo=form.email %}
+        {% include "partials/campo.html" with campo=form.password1 %}
+        {% include "partials/campo.html" with campo=form.password2 %}
+        <label class="mostrar-senha"><input type="checkbox" data-mostrar-senha> Mostrar as senhas</label>
+      </fieldset>
+
+      <fieldset class="grupo">
+        <legend>Sobre a clínica</legend>
+        {% include "partials/campo.html" with campo=form.nome_clinica %}
+        {% include "partials/campo.html" with campo=form.telefone_clinica %}
+        {% include "partials/campo.html" with campo=form.endereco %}
+        <div class="grade-campos grade-campos--3">
+          {% include "partials/campo.html" with campo=form.bairro %}
+          {% include "partials/campo.html" with campo=form.cidade %}
+          {% include "partials/campo.html" with campo=form.uf %}
+        </div>
+      </fieldset>
+
+      {% if form.aceite_termos.errors %}<div class="campo__erro" id="{{ form.aceite_termos.auto_id }}_erro">{% for erro in form.aceite_termos.errors %}<p>{{ erro }}</p>{% endfor %}</div>{% endif %}
+      <div class="campo-marcar{% if form.aceite_termos.errors %} campo--erro{% endif %}">
+        {{ form.aceite_termos }}
+        <label for="{{ form.aceite_termos.id_for_label }}">
+          Li e concordo com a <a href="{% url 'core:privacidade' %}" target="_blank" rel="noopener">política de privacidade</a> (abre em outra aba).
+        </label>
+      </div>
+
+      <button type="submit" class="botao botao--largo">Cadastrar a clínica</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

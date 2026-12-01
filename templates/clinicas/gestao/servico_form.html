@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if servico %}Editar serviço{% else %}Novo serviço{% endif %} — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>{% if servico %}Editar “{{ servico.nome }}”{% else %}Cadastrar serviço{% endif %}</h1>
+</div>
+{% include "clinicas/gestao/_menu.html" %}
+
+<div class="formulario-pagina formulario-pagina--larga">
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+      {% include "partials/campo.html" with campo=form.nome %}
+      {% include "partials/campo.html" with campo=form.especialidade %}
+      {% include "partials/campo.html" with campo=form.descricao %}
+      <div class="grade-campos">
+        {% include "partials/campo.html" with campo=form.duracao_minutos %}
+        {% include "partials/campo.html" with campo=form.preco %}
+      </div>
+      {% include "partials/campo_escolha.html" with campo=form.modalidade %}
+      {% include "partials/campo.html" with campo=form.orientacoes %}
+      {% include "partials/campo_escolha.html" with campo=form.profissionais %}
+      {% include "partials/campo_marcar.html" with campo=form.ativo %}
+      <div class="acoes">
+        <button type="submit" class="botao">Salvar</button>
+        <a class="botao botao--secundario" href="{% url 'clinicas:servicos' %}">Voltar sem salvar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

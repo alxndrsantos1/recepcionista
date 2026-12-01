@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block titulo %}Confirmar pedido — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-pagina formulario-pagina--larga">
+  <h1>Confira antes de enviar</h1>
+  <p>Este é um <strong>pedido</strong>: a consulta fica confirmada quando a clínica aceitar. Você recebe o aviso no painel.</p>
+
+  <div class="cartao">
+    {% include "agendamentos/_resumo.html" %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="origem" value="{{ origem }}">
+      {% include "partials/erros_formulario.html" %}
+      {% if form.paciente.is_hidden %}{{ form.paciente }}{% else %}{% include "partials/campo_escolha.html" with campo=form.paciente %}{% endif %}
+      {% include "partials/campo.html" with campo=form.observacao %}
+      <div class="acoes">
+        <button type="submit" class="botao">{% include "partials/icone.html" with nome="check" %} Enviar o pedido</button>
+        <a class="botao botao--secundario" href="{{ voltar }}">Escolher outro horário</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

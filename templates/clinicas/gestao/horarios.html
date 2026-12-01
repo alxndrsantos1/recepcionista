@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block titulo %}Horários — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho pagina-cabecalho--acoes">
+  <div>
+    <h1>Horários da agenda</h1>
+    <p class="lead">Semana de {{ semana|date:"d/m" }} a {{ semana_fim|date:"d/m/Y" }}.</p>
+  </div>
+  <a class="botao" href="{% url 'clinicas:abrir_horarios' %}">{% include "partials/icone.html" with nome="mais" %} Abrir horários</a>
+</div>
+{% include "clinicas/gestao/_menu.html" %}
+
+<div class="barra-filtros">
+  <nav class="acoes" aria-label="Trocar de semana">
+    <a class="botao botao--secundario botao--pequeno" href="?semana={{ semana_anterior|date:'Y-m-d' }}{% if escolhido %}&amp;profissional={{ escolhido.pk }}{% endif %}">Semana anterior</a>
+    <a class="botao botao--secundario botao--pequeno" href="?semana={{ semana_seguinte|date:'Y-m-d' }}{% if escolhido %}&amp;profissional={{ escolhido.pk }}{% endif %}">Próxima semana</a>
+  </nav>
+  <form method="get" class="filtro-linha">
+    <input type="hidden" name="semana" value="{{ semana|date:'Y-m-d' }}">
+    <div class="campo">
+      <label for="filtro-profissional">Profissional</label>
+      <select id="filtro-profissional" name="profissional">
+        <option value="">Todos</option>
+        {% for p in profissionais %}<option value="{{ p.pk }}"{% if escolhido and escolhido.pk == p.pk %} selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="botao botao--pequeno">Filtrar</button>
+  </form>
+</div>
+
+<p class="legenda"><span class="status status--livre">Livre</span> aparece para os pacientes · <span class="status status--solicitado">Aguardando a clínica</span> ou <span class="status status--confirmado">Confirmada</span>: ocupado · <span class="status status--cancelado">Bloqueado</span>: fechado pela clínica</p>
+
+{% for dia, lista in dias %}
+  <section class="cartao secao-cartao" aria-labelledby="dia-{{ forloop.counter }}">
+    <h2 id="dia-{{ forloop.counter }}">{{ dia|date:"l, d \d\e F"|lower|capfirst }}</h2>
+    <ul class="agenda">
+      {% for h in lista %}
+        <li class="agenda__item">
+          <span class="agenda__hora">{{ h.inicio|time:"H:i" }}–{{ h.fim|time:"H:i" }}</span>
+          <span class="agenda__quem">{{ h.profissional.nome }}</span>
+          <span class="agenda__situacao">
+            {% if h.inicio <= agora %}
+              <span class="status status--neutro">Já passou</span>
+              {% if h.reserva %}<a href="{% url 'agendamentos:detalhe' h.reserva.pk %}">{{ h.reserva.paciente.nome }}</a>{% endif %}
+            {% elif h.reserva %}
+              {% include "partials/status.html" with ag=h.reserva %}
+              <a href="{% url 'agendamentos:detalhe' h.reserva.pk %}">{{ h.reserva.paciente.nome }} — {{ h.reserva.servico.nome }}</a>
+            {% elif h.bloqueado %}
+              <span class="status status--cancelado">Bloqueado</span>
+            {% else %}
+              <span class="status status--livre">Livre</span>
+            {% endif %}
+          </span>
+          <span class="agenda__acoes">
+            {% if h.inicio > agora and not h.reserva %}
+              {% if h.bloqueado %}
+                <form method="post" action="{% url 'clinicas:horario_acao' h.pk 'liberar' %}">{% csrf_token %}<input type="hidden" name="voltar" value="semana={{ semana|date:'Y-m-d' }}{% if escolhido %}&profissional={{ escolhido.pk }}{% endif %}"><button type="submit" class="botao botao--secundario botao--pequeno">Liberar<span class="visualmente-oculto"> o horário das {{ h.inicio|time:"H:i" }}</span></button></form>
+              {% else %}
+                <form method="post" action="{% url 'clinicas:horario_acao' h.pk 'bloquear' %}">{% csrf_token %}<input type="hidden" name="voltar" value="semana={{ semana|date:'Y-m-d' }}{% if escolhido %}&profissional={{ escolhido.pk }}{% endif %}"><button type="submit" class="botao botao--secundario botao--pequeno">Bloquear<span class="visualmente-oculto"> o horário das {{ h.inicio|time:"H:i" }}</span></button></form>
+              {% endif %}
+              <form method="post" action="{% url 'clinicas:horario_acao' h.pk 'apagar' %}">{% csrf_token %}<input type="hidden" name="voltar" value="semana={{ semana|date:'Y-m-d' }}{% if escolhido %}&profissional={{ escolhido.pk }}{% endif %}"><button type="submit" class="botao botao--perigo botao--pequeno">Apagar<span class="visualmente-oculto"> o horário das {{ h.inicio|time:"H:i" }}</span></button></form>
+            {% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% empty %}
+  <div class="vazio cartao">
+    <p>Nenhum horário nesta semana{% if escolhido %} para {{ escolhido.nome }}{% endif %}.</p>
+    <a class="botao" href="{% url 'clinicas:abrir_horarios' %}">Abrir horários</a>
+  </div>
+{% endfor %}
+{% endblock %}

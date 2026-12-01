@@ -1,0 +1,26 @@
+{% comment %}
+  Horários livres agrupados por dia. Cada horário é um botão grande (um link).
+  Variáveis: dias (lista de (data, horários)); servico; modo:
+    "assistente" → cada horário usa h.url_assistente
+    "remarcar"   → leva à confirmação da remarcação (ag)
+    padrão       → leva à confirmação do pedido
+{% endcomment %}
+<div class="horarios">
+  {% for dia, lista in dias %}
+    <section class="horarios__dia" aria-labelledby="dia-{{ forloop.counter }}">
+      <h3 id="dia-{{ forloop.counter }}">{{ dia|date:"l, d \d\e F"|lower|capfirst }}</h3>
+      <ul class="horarios__lista">
+        {% for h in lista %}
+          <li>
+            <a class="horario-botao"
+               href="{% if modo == 'assistente' %}{{ h.url_assistente }}{% elif modo == 'remarcar' %}{% url 'agendamentos:remarcar' ag.pk %}?horario={{ h.pk }}{% else %}{% url 'agendamentos:confirmar' servico.pk h.pk %}{% endif %}">
+              <span class="horario-botao__hora">{{ h.inicio|time:"H:i" }}</span>
+              <span class="horario-botao__quem">{{ h.profissional.nome }}</span>
+              <span class="visualmente-oculto">, {{ dia|date:"l, d \d\e F"|lower|capfirst }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>

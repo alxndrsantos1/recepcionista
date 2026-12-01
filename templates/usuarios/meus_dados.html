@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meus dados — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>Meus dados</h1>
+  <p class="lead">Pela Lei Geral de Proteção de Dados (LGPD), você pode ver, corrigir, baixar e apagar os seus dados a qualquer momento.</p>
+</div>
+
+<div class="grade-2 grade-2--larga-esquerda">
+  <section class="cartao" aria-labelledby="corrigir">
+    <h2 id="corrigir">Corrigir meus dados</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+      {% include "partials/campo.html" with campo=form.nome %}
+      {% include "partials/campo.html" with campo=form.email %}
+      {% include "partials/campo.html" with campo=form.telefone %}
+      {% include "partials/campo_escolha.html" with campo=form.personalidade colunas=True %}
+      <button type="submit" class="botao">Salvar</button>
+    </form>
+  </section>
+
+  <div class="pilha">
+    <section class="cartao" aria-labelledby="sobre-conta">
+      <h2 id="sobre-conta">Sobre a conta</h2>
+      <dl class="dados">
+        <div><dt>Tipo de conta</dt><dd>{{ user.get_tipo_display }}</dd></div>
+        <div><dt>Criada em</dt><dd>{{ user.date_joined|date:"d/m/Y" }}</dd></div>
+        {% if user.termos_aceitos_em %}<div><dt>Aceitou a política de privacidade em</dt><dd>{{ user.termos_aceitos_em|date:"d/m/Y \à\s H:i" }}</dd></div>{% endif %}
+      </dl>
+      <p><a class="botao botao--secundario" href="{% url 'usuarios:trocar_senha' %}">{% include "partials/icone.html" with nome="cadeado" %} Trocar minha senha</a></p>
+    </section>
+
+    <section class="cartao" aria-labelledby="baixar">
+      <h2 id="baixar">Baixar uma cópia</h2>
+      <p>Um arquivo com tudo o que o sistema guarda sobre você: conta, consultas, autorizações e avisos.</p>
+      <p><a class="botao botao--secundario" href="{% url 'usuarios:baixar_dados' %}">Baixar meus dados (arquivo JSON)</a></p>
+    </section>
+
+    {% if not user.eh_clinica and not user.eh_admin %}
+    <section class="cartao cartao--perigo" aria-labelledby="apagar">
+      <h2 id="apagar">Apagar minha conta</h2>
+      <p>Apaga a conta e o histórico de consultas. As consultas futuras são canceladas e as clínicas são avisadas.</p>
+      <p><a class="botao botao--perigo" href="{% url 'usuarios:excluir_conta' %}">{% include "partials/icone.html" with nome="lixeira" %} Quero apagar minha conta</a></p>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

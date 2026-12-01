@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+{# A página de erro 500 não usa o base.html: se o erro estiver no banco, o molde comum também falharia. #}
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algo deu errado — A Recepcionista</title>
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+</head>
+<body>
+  <main class="conteudo">
+    <div class="container formulario-pagina pagina-erro">
+      <h1>Algo deu errado do nosso lado</h1>
+      <p>Não foi culpa sua. Espere um pouco e tente de novo.</p>
+      <p><a class="botao" href="/">Ir para o início</a></p>
+    </div>
+  </main>
+</body>
+</html>

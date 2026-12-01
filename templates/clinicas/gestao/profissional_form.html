@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if profissional %}Editar profissional{% else %}Novo profissional{% endif %} — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>{% if profissional %}Editar {{ profissional.nome }}{% else %}Cadastrar profissional{% endif %}</h1>
+</div>
+{% include "clinicas/gestao/_menu.html" %}
+
+<div class="formulario-pagina formulario-pagina--larga">
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+      {% include "partials/campo.html" with campo=form.nome %}
+      <div class="grade-campos">
+        {% include "partials/campo.html" with campo=form.registro %}
+        {% include "partials/campo.html" with campo=form.especialidade %}
+      </div>
+      {% include "partials/campo.html" with campo=form.apresentacao %}
+      {% include "partials/campo_marcar.html" with campo=form.ativo %}
+      <div class="acoes">
+        <button type="submit" class="botao">Salvar</button>
+        <a class="botao botao--secundario" href="{% url 'clinicas:profissionais' %}">Voltar sem salvar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

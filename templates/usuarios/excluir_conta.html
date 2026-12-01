@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo %}Apagar minha conta — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-pagina">
+  <h1>Apagar minha conta</h1>
+  <div class="aviso-caixa aviso-caixa--perigo">
+    <p><strong>Atenção: isto não pode ser desfeito.</strong></p>
+    <ul>
+      <li>Sua conta, suas consultas, seus avisos e as autorizações de familiares serão apagados.</li>
+      <li>As consultas futuras deixam de existir e as clínicas recebem um aviso.</li>
+      <li>Se quiser guardar uma cópia antes, <a href="{% url 'usuarios:baixar_dados' %}">baixe seus dados</a>.</li>
+    </ul>
+  </div>
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+      {% include "partials/campo.html" with campo=form.senha %}
+      {% include "partials/campo_marcar.html" with campo=form.entendo %}
+      <div class="acoes">
+        <button type="submit" class="botao botao--perigo">Apagar minha conta para sempre</button>
+        <a class="botao botao--secundario" href="{% url 'usuarios:meus_dados' %}">Não, voltar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

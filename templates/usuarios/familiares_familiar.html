@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block titulo %}Familiares — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>Pessoas que eu acompanho</h1>
+  <p class="lead">Para ajudar alguém, peça acesso com o e-mail da conta da pessoa. Ela decide se autoriza e o que você pode fazer.</p>
+</div>
+
+<div class="grade-2">
+  <section class="cartao" aria-labelledby="pedir">
+    <h2 id="pedir">Pedir acesso</h2>
+    <form method="post" action="{% url 'usuarios:pedir_acesso' %}" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+      {% include "partials/campo.html" with campo=form.email_paciente %}
+      {% include "partials/campo.html" with campo=form.parentesco %}
+      <button type="submit" class="botao">Enviar o pedido</button>
+    </form>
+    <p class="campo__ajuda">A pessoa precisa ter uma conta de paciente. Se ainda não tiver, ajude-a a criar uma em “Criar conta”.</p>
+  </section>
+
+  <div class="pilha">
+    <section class="cartao" aria-labelledby="autorizado">
+      <h2 id="autorizado">Autorizações</h2>
+      {% for aut in ativas %}
+        <div class="acao-bloco">
+          <p><strong>{{ aut.paciente.nome }}</strong>. {{ aut.permissoes_em_texto }}</p>
+          <form method="post" action="{% url 'usuarios:encerrar_autorizacao' aut.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="botao botao--secundario botao--pequeno">Deixar de acompanhar<span class="visualmente-oculto"> {{ aut.paciente.nome }}</span></button>
+          </form>
+        </div>
+      {% empty %}
+        <p class="vazio">Ninguém autorizou você ainda.</p>
+      {% endfor %}
+    </section>
+
+    {% if pendentes %}
+    <section class="cartao" aria-labelledby="esperando">
+      <h2 id="esperando">Esperando resposta</h2>
+      {% for aut in pendentes %}
+        <div class="acao-bloco">
+          <p>{{ aut.paciente.nome }} · pedido em {{ aut.pedida_em|date:"d/m/Y" }}</p>
+          <form method="post" action="{% url 'usuarios:encerrar_autorizacao' aut.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="botao botao--secundario botao--pequeno">Desistir do pedido<span class="visualmente-oculto"> para {{ aut.paciente.nome }}</span></button>
+          </form>
+        </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if encerradas %}
+    <section class="cartao" aria-labelledby="anteriores">
+      <h2 id="anteriores">Anteriores</h2>
+      <ul class="lista-simples">{% for aut in encerradas %}<li>{{ aut.paciente.nome }} — {{ aut.get_status_display }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

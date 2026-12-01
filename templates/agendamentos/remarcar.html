@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulo %}Trocar o horário — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<nav class="migalhas" aria-label="Você está em"><a href="{% url 'agendamentos:lista' %}">Consultas</a> <span aria-hidden="true">›</span> <a href="{% url 'agendamentos:detalhe' ag.pk %}">{{ ag.servico.nome }}</a> <span aria-hidden="true">›</span> <span aria-current="page">Trocar o horário</span></nav>
+
+<div class="pagina-cabecalho">
+  <h1>Trocar o horário</h1>
+  <p class="lead">Horário atual: <strong>{{ ag.horario.inicio|date:"l, d/m"|capfirst }} às {{ ag.horario.inicio|time:"H:i" }}</strong> com {{ ag.horario.profissional.nome }}.</p>
+</div>
+
+{% if escolhido %}
+  <div class="cartao formulario-pagina formulario-pagina--larga">
+    <h2>Confirmar a troca?</h2>
+    <p>De <strong>{{ ag.horario.inicio|date:"l, d/m"|capfirst }} às {{ ag.horario.inicio|time:"H:i" }}</strong><br>
+       para <strong>{{ escolhido.inicio|date:"l, d/m"|capfirst }} às {{ escolhido.inicio|time:"H:i" }}</strong> com {{ escolhido.profissional.nome }}.</p>
+    <p>O horário antigo fica livre e a clínica precisa confirmar o novo.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="horario" value="{{ escolhido.pk }}">
+      <div class="acoes">
+        <button type="submit" class="botao">Sim, trocar o horário</button>
+        <a class="botao botao--secundario" href="{% url 'agendamentos:remarcar' ag.pk %}">Escolher outro</a>
+      </div>
+    </form>
+  </div>
+{% elif dias %}
+  <p>Escolha o novo horário:</p>
+  {% include "partials/horarios_por_dia.html" with modo="remarcar" %}
+{% else %}
+  <div class="vazio cartao"><p>Não há outros horários livres para este serviço agora.</p>
+    <a class="botao botao--secundario" href="{% url 'agendamentos:detalhe' ag.pk %}">Voltar para a consulta</a></div>
+{% endif %}
+{% endblock %}

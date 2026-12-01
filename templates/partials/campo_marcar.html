@@ -1,0 +1,11 @@
+{% load ui %}
+{% comment %}
+  Uma caixa de marcar sozinha (ex.: "Li e concordo...").
+  Uso:  {% include "partials/campo_marcar.html" with campo=form.ativo %}
+{% endcomment %}
+{% if campo.errors %}<div class="campo__erro" id="{{ campo.auto_id }}_erro">{% for erro in campo.errors %}<p>{{ erro }}</p>{% endfor %}</div>{% endif %}
+<div class="campo-marcar{% if campo.errors %} campo--erro{% endif %}">
+  {{ campo|acessivel }}
+  <label for="{{ campo.id_for_label }}">{% if rotulo %}{{ rotulo }}{% else %}{{ campo.label }}{% endif %}</label>
+</div>
+{% if campo.help_text %}<p class="campo__ajuda campo-marcar__ajuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>{% endif %}

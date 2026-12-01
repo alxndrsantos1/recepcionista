@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block titulo %}Administração — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>{{ saudacao }}, {{ user.get_short_name }}!</h1>
+  <p class="lead">Conta de administrador do sistema. A gestão completa fica no painel administrativo do Django.</p>
+</div>
+
+<ul class="numeros">
+  <li><strong>{{ totais.clinicas }}</strong> clínica{{ totais.clinicas|pluralize }} aprovada{{ totais.clinicas|pluralize }}</li>
+  <li><strong>{{ clinicas_aguardando|length }}</strong> aguardando aprovação</li>
+  <li><strong>{{ totais.consultas_ativas }}</strong> consulta{{ totais.consultas_ativas|pluralize }} futura{{ totais.consultas_ativas|pluralize }} ativa{{ totais.consultas_ativas|pluralize }}</li>
+</ul>
+
+<section class="cartao" aria-labelledby="aprovar">
+  <h2 id="aprovar">Clínicas aguardando aprovação</h2>
+  {% for clinica in clinicas_aguardando %}
+    <p><strong>{{ clinica.nome }}</strong> — {{ clinica.cidade }}/{{ clinica.uf }} · responsável: {{ clinica.responsavel.nome }} ({{ clinica.responsavel.email }})</p>
+  {% empty %}
+    <p class="vazio">Nenhuma clínica esperando aprovação.</p>
+  {% endfor %}
+  {% if user.is_staff %}
+    <p><a class="botao" href="{% url 'admin:clinicas_clinica_changelist' %}?aprovada__exact=0">Conferir e aprovar no /admin</a></p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meu painel — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>{{ saudacao }}, {{ user.get_short_name }}!</h1>
+  <p class="lead">Esta é a sua área. Daqui você marca, acompanha e cancela suas consultas.</p>
+</div>
+
+<ul class="atalhos">
+  <li><a class="atalho" href="{% url 'assistente:conversa' %}?passo=marcar">{% include "partials/icone.html" with nome="calendario" %}<span>Marcar uma consulta</span></a></li>
+  <li><a class="atalho" href="{% url 'agendamentos:lista' %}">{% include "partials/icone.html" with nome="lista" %}<span>Minhas consultas</span></a></li>
+  <li><a class="atalho" href="{% url 'clinicas:lista' %}">{% include "partials/icone.html" with nome="clinica" %}<span>Ver clínicas</span></a></li>
+  <li><a class="atalho" href="{% url 'usuarios:familiares' %}">{% include "partials/icone.html" with nome="pessoas" %}<span>Familiares</span></a></li>
+  <li><a class="atalho" href="{% url 'usuarios:meus_dados' %}">{% include "partials/icone.html" with nome="pessoa" %}<span>Meus dados</span></a></li>
+</ul>
+
+{% for pedido in pedidos_familiares %}
+  {% if forloop.first %}<section class="aviso-caixa aviso-caixa--alerta" aria-labelledby="pedidos-familia"><h2 id="pedidos-familia">Pedidos de familiares</h2>{% endif %}
+    <p><strong>{{ pedido.familiar.nome }}</strong> ({{ pedido.get_parentesco_display|lower }}) pediu para acompanhar suas consultas.</p>
+  {% if forloop.last %}<p><a class="botao" href="{% url 'usuarios:familiares' %}">Ver e responder</a></p></section>{% endif %}
+{% endfor %}
+
+<div class="grade-2">
+  <section class="cartao" aria-labelledby="proximas">
+    <h2 id="proximas">Próximas consultas</h2>
+    {% for ag in proximas %}
+      {% include "partials/consulta_cartao.html" %}
+    {% empty %}
+      <div class="vazio">
+        <p>Você ainda não tem consultas marcadas.</p>
+        <a class="botao" href="{% url 'assistente:conversa' %}?passo=marcar">Marcar minha primeira consulta</a>
+      </div>
+    {% endfor %}
+    {% if proximas %}<p><a href="{% url 'agendamentos:lista' %}">Ver todas as consultas</a></p>{% endif %}
+  </section>
+
+  <div class="pilha">
+    <section class="cartao" aria-labelledby="avisos-recentes">
+      <h2 id="avisos-recentes">Avisos novos</h2>
+      {% for aviso in avisos_recentes %}
+        <p class="aviso-linha">{% if aviso.link %}<a href="{{ aviso.link }}">{{ aviso.texto }}</a>{% else %}{{ aviso.texto }}{% endif %}<br><small>{{ aviso.criada_em|timesince }} atrás</small></p>
+      {% empty %}
+        <p>Nenhum aviso novo.</p>
+      {% endfor %}
+      <p><a href="{% url 'avisos' %}">Ver todos os avisos</a></p>
+    </section>
+
+    <section class="cartao" aria-labelledby="quem-ajuda">
+      <h2 id="quem-ajuda">Quem me ajuda</h2>
+      {% for aut in familiares_ativos %}
+        <p><strong>{{ aut.familiar.nome }}</strong> ({{ aut.get_parentesco_display|lower }}). {{ aut.permissoes_em_texto }}</p>
+      {% empty %}
+        <p>Nenhum familiar acompanha suas consultas. Se quiser ajuda, peça para seu familiar criar uma conta de familiar e pedir acesso com o seu e-mail.</p>
+      {% endfor %}
+      <p><a href="{% url 'usuarios:familiares' %}">Gerenciar familiares</a></p>
+    </section>
+  </div>
+</div>
+{% endblock %}

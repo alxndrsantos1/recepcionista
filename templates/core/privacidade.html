@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block titulo %}Política de privacidade — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<article class="texto-longo">
+  <h1>Política de privacidade</h1>
+  <p>Este texto explica, em linguagem simples, quais dados o A Recepcionista usa e por quê, de acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+  <p><strong>Importante:</strong> o A Recepcionista é um projeto escolar de demonstração. Não cadastre dados reais de saúde.</p>
+
+  <h2>Quais dados pedimos</h2>
+  <ul>
+    <li>Nome completo, e-mail e, se você quiser, telefone.</li>
+    <li>As consultas que você pedir: clínica, serviço, profissional, data e horário, e o recado opcional para a clínica.</li>
+    <li>A data em que você aceitou esta política e as datas em que autorizou ou retirou o acesso de um familiar.</li>
+    <li>Para clínicas: os dados do local, dos profissionais (nome e registro), dos serviços e dos horários.</li>
+  </ul>
+
+  <h2>O que não pedimos</h2>
+  <p>Não pedimos CPF, sintomas, diagnósticos, exames ou remédios. O campo de recado avisa para não escrever informações de saúde. A assistente virtual não guarda as conversas: o que você escreve é lido na hora e descartado.</p>
+
+  <h2>Para que usamos</h2>
+  <p>Somente para você entrar na sua conta, marcar consultas e receber avisos sobre elas dentro da plataforma. Não enviamos e-mail, SMS nem propaganda.</p>
+
+  <h2>Quem pode ver</h2>
+  <ul>
+    <li>A clínica que você escolher vê seu nome, seu e-mail, seu telefone e a consulta pedida. Ela não vê suas consultas em outras clínicas.</li>
+    <li>Um familiar só vê suas consultas se você autorizar. Você escolhe se ele também pode marcar e cancelar, e pode retirar a autorização quando quiser, na página Familiares.</li>
+    <li>O administrador do sistema, para manter a plataforma funcionando.</li>
+    <li>Ninguém mais. Seus dados não são vendidos nem compartilhados.</li>
+  </ul>
+
+  <h2>Seus direitos (art. 18 da LGPD)</h2>
+  <p>Na página <a href="{% url 'usuarios:meus_dados' %}">Meus dados</a> você pode, a qualquer momento:</p>
+  <ul>
+    <li><strong>ver e corrigir</strong> seus dados;</li>
+    <li><strong>baixar uma cópia</strong> de tudo o que guardamos sobre você;</li>
+    <li><strong>apagar sua conta</strong>, o que apaga também suas consultas, avisos e autorizações.</li>
+  </ul>
+
+  <h2>Segurança</h2>
+  <p>Sua senha é guardada de forma embaralhada (hash) e nem a equipe consegue lê-la. Depois de várias tentativas de senha erradas, o login fica pausado por alguns minutos. Cada pessoa só acessa as informações que tem permissão para ver, e o sistema registra quem mudou cada consulta e quando.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}A Recepcionista — consultas marcadas com calma{% endblock %}
+
+{% block conteudo %}
+{# A página começa como uma conversa: a Recepcionista cumprimenta e as respostas já são os botões. #}
+<section class="boas-vindas" aria-labelledby="saudacao">
+  <div class="avatar">
+    <img src="{% static 'img/logo.png' %}" alt="" width="96" height="96">
+  </div>
+
+  <div class="conversa">
+    <div class="balao">
+      <span class="balao__quem">A Recepcionista</span>
+      <div class="digitando" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="balao__fala">
+        <h1 id="saudacao">{{ saudacao }}{% if user.is_authenticated %}, {{ user.get_short_name }}{% endif %}!</h1>
+        <p>Eu ajudo você a encontrar uma clínica e marcar sua consulta, um passo de cada vez. Sem pressa.</p>
+        <p>O que você quer fazer hoje?</p>
+      </div>
+    </div>
+
+    <ul class="respostas">
+      {% if not user.is_authenticated or user.pode_marcar_consultas %}
+      <li>
+        <a class="resposta" href="{% url 'assistente:conversa' %}?passo=marcar">
+          <span class="resposta__icone">{% include "partials/icone.html" with nome="calendario" %}</span>
+          <span class="resposta__texto">
+            <span class="resposta__titulo">Quero marcar uma consulta</span>
+            <span class="resposta__detalhe">Escolha o atendimento, a clínica e o horário.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="resposta" href="{% url 'agendamentos:lista' %}">
+          <span class="resposta__icone">{% include "partials/icone.html" with nome="lista" %}</span>
+          <span class="resposta__texto">
+            <span class="resposta__titulo">Quero ver minhas consultas</span>
+            <span class="resposta__detalhe">Confira, acompanhe ou cancele o que já marcou.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="resposta" href="{% url 'assistente:conversa' %}">
+          <span class="resposta__icone">{% include "partials/icone.html" with nome="duvida" %}</span>
+          <span class="resposta__texto">
+            <span class="resposta__titulo">Quero conversar com a assistente</span>
+            <span class="resposta__detalhe">Tire dúvidas ou escreva o que precisa.</span>
+          </span>
+        </a>
+      </li>
+      {% endif %}
+      {% if user.is_authenticated and user.eh_clinica %}
+      <li>
+        <a class="resposta" href="{% url 'core:painel' %}">
+          <span class="resposta__icone">{% include "partials/icone.html" with nome="clinica" %}</span>
+          <span class="resposta__texto">
+            <span class="resposta__titulo">Ir para o painel da clínica</span>
+            <span class="resposta__detalhe">Pedidos, agenda do dia e horários.</span>
+          </span>
+        </a>
+      </li>
+      {% elif not user.is_authenticated %}
+      <li>
+        <a class="resposta" href="{% url 'clinicas:cadastrar' %}">
+          <span class="resposta__icone">{% include "partials/icone.html" with nome="clinica" %}</span>
+          <span class="resposta__texto">
+            <span class="resposta__titulo">Sou de uma clínica</span>
+            <span class="resposta__detalhe">Cadastre sua clínica ou entre para organizar horários e pedidos.</span>
+          </span>
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="como-funciona">
+  <h2 id="como-funciona">Como funciona</h2>
+  <ol class="passos">
+    <li class="passo">
+      <h3>Escolha a clínica e o serviço</h3>
+      <p>Veja as <a href="{% url 'clinicas:lista' %}">clínicas cadastradas</a>, o que cada uma oferece e se o atendimento é presencial ou online.</p>
+    </li>
+    <li class="passo">
+      <h3>Toque no horário que preferir</h3>
+      <p>Os horários livres aparecem na tela. Você não precisa digitar datas.</p>
+    </li>
+    <li class="passo">
+      <h3>A clínica confirma</h3>
+      <p>Você recebe um aviso aqui mesmo quando a consulta for confirmada.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="secao para-quem" aria-labelledby="para-quem">
+  <div>
+    <h2 id="para-quem">Feito para quem não quer complicação</h2>
+    <p>Pensamos em pessoas idosas e em quem tem pouca familiaridade com tecnologia: letras grandes, botões fáceis de tocar e uma assistente que explica cada passo.</p>
+    <p>No topo de qualquer página você pode aumentar a letra ou ligar o modo escuro.</p>
+  </div>
+  <dl class="publicos">
+    <div class="publico">
+      <dt>Pacientes</dt>
+      <dd>Marcam, acompanham e cancelam consultas sem precisar ligar.</dd>
+    </div>
+    <div class="publico">
+      <dt>Familiares</dt>
+      <dd>Ajudam quando o paciente autoriza, e só fazem o que ele permitir.</dd>
+    </div>
+    <div class="publico">
+      <dt>Clínicas e consultórios</dt>
+      <dd>Publicam serviços e horários e respondem aos pedidos num só lugar.</dd>
+    </div>
+  </dl>
+</section>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Assistente — A Recepcionista{% endblock %}
+{% block scripts %}<script src="{% static 'js/assistente.js' %}" defer></script>{% endblock %}
+
+{% block conteudo %}
+<div class="assistente">
+  <header class="assistente__topo">
+    <div class="assistente__quem">
+      <span class="avatar avatar--pequeno"><img src="{% static 'img/logo-192.png' %}" alt="" width="56" height="56"></span>
+      <div>
+        <h1 class="assistente__titulo">Assistente virtual</h1>
+        <p class="assistente__subtitulo">Conversa guiada: toque nas opções ou escreva com suas palavras.</p>
+      </div>
+    </div>
+    <form method="post" action="{% url 'assistente:mudar_jeito' %}" class="assistente__jeito">
+      {% csrf_token %}
+      <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+      <label for="jeito">Jeito de falar</label>
+      <select id="jeito" name="jeito">
+        {% for valor, nome in personalidades %}<option value="{{ valor }}"{% if valor == jeito %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="botao botao--secundario botao--pequeno">Mudar</button>
+    </form>
+  </header>
+
+  {% if progresso %}
+    <div class="progresso" role="group" aria-label="Andamento do pedido">
+      <p class="progresso__texto">Passo {{ progresso }} de {{ total_passos }}</p>
+      <ol class="progresso__passos">
+        <li class="{% if progresso >= 1 %}feito{% endif %}{% if progresso == 1 %} atual{% endif %}"{% if progresso == 1 %} aria-current="step"{% endif %}>Atendimento</li>
+        <li class="{% if progresso >= 2 %}feito{% endif %}{% if progresso == 2 %} atual{% endif %}"{% if progresso == 2 %} aria-current="step"{% endif %}>Clínica</li>
+        <li class="{% if progresso >= 3 %}feito{% endif %}{% if progresso == 3 %} atual{% endif %}"{% if progresso == 3 %} aria-current="step"{% endif %}>Serviço</li>
+        <li class="{% if progresso >= 4 %}feito{% endif %}{% if progresso == 4 %} atual{% endif %}"{% if progresso == 4 %} aria-current="step"{% endif %}>Horário</li>
+        <li class="{% if progresso >= 5 %}feito{% endif %}{% if progresso == 5 %} atual{% endif %}"{% if progresso == 5 %} aria-current="step"{% endif %}>Conferir</li>
+      </ol>
+    </div>
+  {% endif %}
+
+  <div class="chat">
+    {% if eco %}
+      <div class="balao balao--pessoa">
+        <span class="balao__quem">Você</span>
+        <p>{{ eco }}</p>
+      </div>
+    {% endif %}
+
+    <div class="balao{% if emergencia %} balao--emergencia{% endif %}" id="fala-assistente">
+      <span class="balao__quem">A Recepcionista</span>
+      <div class="balao__fala" data-fala>
+        {% for fala in falas %}<p>{{ fala }}</p>{% endfor %}
+      </div>
+      <button type="button" class="botao-ouvir" data-ouvir hidden>{% include "partials/icone.html" with nome="som" %} <span>Ouvir a mensagem</span></button>
+    </div>
+
+    {% if emergencia %}
+      <ul class="telefones">
+        <li><a class="botao botao--perigo botao--grande" href="tel:192">{% include "partials/icone.html" with nome="telefone" %} Ligar para o SAMU: 192</a></li>
+        {% if sofrimento %}<li><a class="botao botao--grande" href="tel:188">{% include "partials/icone.html" with nome="telefone" %} Ligar para o CVV: 188</a></li>{% endif %}
+        <li><a class="botao botao--secundario botao--grande" href="tel:193">{% include "partials/icone.html" with nome="telefone" %} Bombeiros: 193</a></li>
+      </ul>
+    {% endif %}
+
+    {% if consultas %}
+      <div class="lista-consultas">
+        {% for ag in consultas %}{% include "partials/consulta_cartao.html" with mostrar_paciente=True %}{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if agendamento_pronto %}
+      <div class="lista-consultas">{% include "partials/consulta_cartao.html" with ag=agendamento_pronto mostrar_paciente=True %}</div>
+    {% endif %}
+
+    {% if resumo %}
+      <div class="cartao">
+        {% include "agendamentos/_resumo.html" with servico=resumo.servico horario=resumo.horario %}
+        {% if form %}
+          <form method="post" action="{{ url_pedido }}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="origem" value="assistente">
+            {% if form.paciente.is_hidden %}{{ form.paciente }}{% else %}{% include "partials/campo_escolha.html" with campo=form.paciente %}{% endif %}
+            {% include "partials/campo.html" with campo=form.observacao %}
+            <p>A consulta fica confirmada quando a clínica aceitar o pedido.</p>
+            <button type="submit" class="botao botao--grande">{% include "partials/icone.html" with nome="check" %} Enviar o pedido</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if dias %}
+      {% include "partials/horarios_por_dia.html" with modo="assistente" %}
+      {% if mais_horarios %}<p><a href="{{ mais_horarios }}">Ver mais horários e escolher o profissional</a></p>{% endif %}
+    {% endif %}
+
+    {% if opcoes %}
+      <ul class="respostas">
+        {% for opcao in opcoes %}
+          <li>
+            <a class="resposta" href="{{ opcao.url }}">
+              <span class="resposta__icone">{% include "partials/icone.html" with nome=opcao.icone %}</span>
+              <span class="resposta__texto">
+                <span class="resposta__titulo">{{ opcao.titulo }}</span>
+                {% if opcao.detalhe %}<span class="resposta__detalhe">{{ opcao.detalhe }}</span>{% endif %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if voltar %}
+      <p class="assistente__voltar"><a class="botao botao--secundario" href="{{ voltar }}">{% include "partials/icone.html" with nome="voltar" %} Voltar um passo</a>
+      {% if passo != "inicio" %}<a class="botao-link" href="{% url 'assistente:conversa' %}">Começar de novo</a>{% endif %}</p>
+    {% endif %}
+  </div>
+
+  <form method="post" action="{% url 'assistente:escrever' %}" class="texto-livre cartao" novalidate>
+    {% csrf_token %}
+    <label for="texto-livre">Prefere escrever? Diga com suas palavras o que precisa</label>
+    <p class="campo__ajuda" id="texto-livre-ajuda">Exemplos: “quero marcar dentista”, “cancelar minha consulta”. O que você escreve não fica guardado.</p>
+    <div class="texto-livre__linha">
+      <input type="text" id="texto-livre" name="texto" maxlength="300" autocomplete="off" aria-describedby="texto-livre-ajuda">
+      <button type="submit" class="botao">Enviar</button>
+    </div>
+  </form>
+
+  <p class="assistente__nota">A assistente segue regras escritas pela equipe: ela não é uma inteligência artificial, não dá diagnósticos e não indica remédios. Em emergência, ligue 192.</p>
+</div>
+{% endblock %}

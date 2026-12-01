@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block titulo %}Clínicas — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>Clínicas</h1>
+  <p class="lead">Veja onde atender e o que cada lugar oferece. Se preferir, a <a href="{% url 'assistente:conversa' %}?passo=marcar">assistente</a> guia você passo a passo.</p>
+</div>
+
+<form method="get" class="filtros cartao" aria-label="Filtrar clínicas">
+  <div class="filtros__campos">
+    {% include "partials/campo.html" with campo=form.especialidade %}
+    {% include "partials/campo.html" with campo=form.cidade %}
+    {% include "partials/campo.html" with campo=form.modalidade %}
+    {% include "partials/campo.html" with campo=form.busca %}
+  </div>
+  <div class="acoes">
+    <button type="submit" class="botao">Procurar</button>
+    {% if filtros_ativos %}<a class="botao botao--secundario" href="{% url 'clinicas:lista' %}">Limpar filtros</a>{% endif %}
+  </div>
+</form>
+
+<p class="resultado" role="status">{{ pagina.paginator.count }} clínica{{ pagina.paginator.count|pluralize }} encontrada{{ pagina.paginator.count|pluralize }}.</p>
+
+<ul class="lista-cartoes">
+  {% for clinica in pagina %}
+    <li class="cartao clinica-cartao">
+      <h2 class="clinica-cartao__nome"><a href="{% url 'clinicas:detalhe' clinica.pk %}">{{ clinica.nome }}</a></h2>
+      {% if clinica.demonstracao %}<span class="status status--neutro">Clínica fictícia de demonstração</span>{% endif %}
+      <p class="clinica-cartao__local">{% include "partials/icone.html" with nome="local" %} {{ clinica.bairro }}, {{ clinica.cidade }}/{{ clinica.uf }}</p>
+      <p class="clinica-cartao__esp">
+        {% regroup clinica.servicos.all|dictsort:"especialidade.nome" by especialidade as grupos %}
+        {% for grupo in grupos %}{% if grupo.grouper %}<span class="chip">{{ grupo.grouper.nome }}</span>{% endif %}{% endfor %}
+      </p>
+      <a class="botao botao--secundario botao--pequeno" href="{% url 'clinicas:detalhe' clinica.pk %}">Ver serviços e horários<span class="visualmente-oculto"> da {{ clinica.nome }}</span></a>
+    </li>
+  {% empty %}
+    <li class="vazio cartao">
+      <p>Nenhuma clínica encontrada com esses filtros.</p>
+      <a class="botao" href="{% url 'clinicas:lista' %}">Ver todas as clínicas</a>
+    </li>
+  {% endfor %}
+</ul>
+
+{% include "partials/paginacao.html" with consulta=consulta_sem_pagina %}
+{% endblock %}

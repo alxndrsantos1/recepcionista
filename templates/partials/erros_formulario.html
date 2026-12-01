@@ -1,0 +1,16 @@
+{% comment %}
+  Resumo dos erros no topo do formulário. Recebe o foco quando a página abre
+  (static/js/acessibilidade.js), assim quem usa leitor de tela ou teclado
+  fica sabendo na hora o que precisa corrigir. Cada erro é um link para o campo.
+{% endcomment %}
+{% if form.errors %}
+  <div class="erro-geral" role="alert" tabindex="-1" data-focar>
+    <p><strong>Confira {% if form.errors|length > 1 %}os campos abaixo{% else %}o campo abaixo{% endif %}:</strong></p>
+    <ul>
+      {% for erro in form.non_field_errors %}<li>{{ erro }}</li>{% endfor %}
+      {% for campo in form %}
+        {% for erro in campo.errors %}<li><a href="#{{ campo.auto_id }}">{{ campo.label }}</a>: {{ erro }}</li>{% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

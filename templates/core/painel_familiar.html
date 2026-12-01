@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meu painel — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>{{ saudacao }}, {{ user.get_short_name }}!</h1>
+  <p class="lead">Aqui você acompanha as consultas das pessoas que autorizaram sua ajuda.</p>
+</div>
+
+<ul class="atalhos">
+  <li><a class="atalho" href="{% url 'assistente:conversa' %}?passo=marcar">{% include "partials/icone.html" with nome="calendario" %}<span>Marcar uma consulta</span></a></li>
+  <li><a class="atalho" href="{% url 'agendamentos:lista' %}">{% include "partials/icone.html" with nome="lista" %}<span>Consultas</span></a></li>
+  <li><a class="atalho" href="{% url 'usuarios:familiares' %}">{% include "partials/icone.html" with nome="pessoas" %}<span>Pedir acesso a um familiar</span></a></li>
+  <li><a class="atalho" href="{% url 'usuarios:meus_dados' %}">{% include "partials/icone.html" with nome="pessoa" %}<span>Meus dados</span></a></li>
+</ul>
+
+{% if pendentes %}
+  <section class="aviso-caixa aviso-caixa--info" aria-labelledby="aguardando">
+    <h2 id="aguardando">Aguardando autorização</h2>
+    {% for aut in pendentes %}<p>Você pediu para acompanhar <strong>{{ aut.paciente.nome }}</strong>. Agora essa pessoa precisa autorizar, pelo painel dela.</p>{% endfor %}
+  </section>
+{% endif %}
+
+{% for item in acompanhados %}
+  <section class="cartao secao-cartao" aria-labelledby="pessoa-{{ item.autorizacao.pk }}">
+    <div class="cartao__cabecalho">
+      <h2 id="pessoa-{{ item.autorizacao.pk }}">{{ item.autorizacao.paciente.nome }}</h2>
+      <p>{{ item.autorizacao.permissoes_em_texto }}</p>
+    </div>
+    {% for ag in item.consultas %}
+      {% include "partials/consulta_cartao.html" %}
+    {% empty %}
+      <p class="vazio">Nenhuma consulta marcada para {{ item.autorizacao.paciente.get_short_name }}.</p>
+    {% endfor %}
+    {% if item.autorizacao.pode_agendar %}
+      <p><a class="botao" href="{% url 'assistente:conversa' %}?passo=marcar">Marcar consulta para {{ item.autorizacao.paciente.get_short_name }}</a></p>
+    {% endif %}
+  </section>
+{% empty %}
+  <section class="cartao">
+    <h2>Você ainda não acompanha ninguém</h2>
+    <p>Para começar, peça acesso usando o e-mail da conta do seu familiar. Ele recebe o pedido e decide o que você pode fazer: só ver as consultas, ou também marcar e cancelar.</p>
+    <p><a class="botao" href="{% url 'usuarios:familiares' %}">Pedir acesso</a></p>
+  </section>
+{% endfor %}
+
+{% if avisos_recentes %}
+<section class="cartao" aria-labelledby="avisos-recentes">
+  <h2 id="avisos-recentes">Avisos novos</h2>
+  {% for aviso in avisos_recentes %}
+    <p class="aviso-linha">{% if aviso.link %}<a href="{{ aviso.link }}">{{ aviso.texto }}</a>{% else %}{{ aviso.texto }}{% endif %}<br><small>{{ aviso.criada_em|timesince }} atrás</small></p>
+  {% endfor %}
+  <p><a href="{% url 'avisos' %}">Ver todos os avisos</a></p>
+</section>
+{% endif %}
+{% endblock %}

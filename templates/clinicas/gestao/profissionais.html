@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo %}Profissionais — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho pagina-cabecalho--acoes">
+  <div>
+    <h1>Profissionais</h1>
+    <p class="lead">Quem atende na {{ clinica.nome }}.</p>
+  </div>
+  <a class="botao" href="{% url 'clinicas:profissional_novo' %}">{% include "partials/icone.html" with nome="mais" %} Cadastrar profissional</a>
+</div>
+{% include "clinicas/gestao/_menu.html" %}
+
+<ul class="lista-cartoes">
+  {% for p in profissionais %}
+    <li class="cartao item-gestao{% if not p.ativo %} item-gestao--inativo{% endif %}">
+      <div>
+        <h2 class="item-gestao__titulo">{{ p.nome }}</h2>
+        <p>{{ p.especialidade }} · {{ p.registro }}</p>
+        {% if not p.ativo %}<span class="status status--cancelado">Não atende pela plataforma</span>{% endif %}
+      </div>
+      <a class="botao botao--secundario botao--pequeno" href="{% url 'clinicas:profissional_editar' p.pk %}">Editar<span class="visualmente-oculto"> {{ p.nome }}</span></a>
+    </li>
+  {% empty %}
+    <li class="vazio">Nenhum profissional cadastrado ainda.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

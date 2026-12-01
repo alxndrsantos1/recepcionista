@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block titulo %}Trocar senha — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-pagina">
+  <h1>Trocar minha senha</h1>
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+      {% include "partials/campo.html" with campo=form.old_password %}
+      {% include "partials/campo.html" with campo=form.new_password1 %}
+      {% include "partials/campo.html" with campo=form.new_password2 %}
+      <label class="mostrar-senha"><input type="checkbox" data-mostrar-senha> Mostrar as senhas</label>
+      <div class="acoes">
+        <button type="submit" class="botao">Trocar a senha</button>
+        <a class="botao botao--secundario" href="{% url 'usuarios:meus_dados' %}">Voltar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

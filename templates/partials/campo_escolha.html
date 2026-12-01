@@ -1,0 +1,17 @@
+{% comment %}
+  Campo de ESCOLHA (botões de opção ou caixas de marcar) dentro de um
+  <fieldset>. A <legend> funciona como o rótulo do grupo inteiro.
+  Uso:  {% include "partials/campo_escolha.html" with campo=form.tipo %}
+{% endcomment %}
+<fieldset class="campo escolhas{% if campo.errors %} campo--erro{% endif %}"{% if campo.help_text or campo.errors %} aria-describedby="{% if campo.help_text %}{{ campo.auto_id }}_helptext{% endif %}{% if campo.errors %} {{ campo.auto_id }}_erro{% endif %}"{% endif %}>
+  <legend>{{ campo.label }}</legend>
+  {% if campo.help_text %}<div class="campo__ajuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</div>{% endif %}
+  {% if campo.errors %}
+    <div class="campo__erro" id="{{ campo.auto_id }}_erro">{% for erro in campo.errors %}<p>{{ erro }}</p>{% endfor %}</div>
+  {% endif %}
+  <div class="escolhas__lista{% if colunas %} escolhas__lista--colunas{% endif %}">
+    {% for opcao in campo %}
+      <label class="escolha" for="{{ opcao.id_for_label }}">{{ opcao.tag }} <span>{{ opcao.choice_label }}</span></label>
+    {% endfor %}
+  </div>
+</fieldset>

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block titulo %}Familiares — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>Familiares que me ajudam</h1>
+  <p class="lead">Você decide quem pode acompanhar suas consultas e o que cada pessoa pode fazer. Dá para mudar ou retirar a autorização quando quiser.</p>
+</div>
+
+<section class="cartao secao-cartao" aria-labelledby="como-funciona">
+  <h2 id="como-funciona">Como um familiar passa a ajudar</h2>
+  <ol>
+    <li>Seu familiar cria uma conta escolhendo “Para ajudar um familiar”.</li>
+    <li>Ele pede acesso digitando o seu e-mail: <strong>{{ user.email }}</strong>.</li>
+    <li>O pedido aparece aqui. Você escolhe o que ele pode fazer e autoriza.</li>
+  </ol>
+</section>
+
+{% if pendentes %}
+<section class="cartao secao-cartao cartao--destaque" aria-labelledby="pedidos">
+  <h2 id="pedidos">Pedidos esperando a sua resposta</h2>
+  {% for aut, form in pendentes %}
+    <form method="post" action="{% url 'usuarios:responder_pedido' aut.pk %}" class="acao-bloco">
+      {% csrf_token %}
+      <p><strong>{{ aut.familiar.nome }}</strong> ({{ aut.get_parentesco_display|lower }}, {{ aut.familiar.email }}) quer acompanhar suas consultas.</p>
+      <fieldset class="escolhas">
+        <legend>Além de ver as consultas, {{ aut.familiar.get_short_name }} pode:</legend>
+        {% include "partials/campo_marcar.html" with campo=form.pode_agendar %}
+        {% include "partials/campo_marcar.html" with campo=form.pode_cancelar %}
+      </fieldset>
+      <div class="acoes">
+        <button type="submit" name="decisao" value="autorizar" class="botao">Autorizar {{ aut.familiar.get_short_name }}</button>
+        <button type="submit" name="decisao" value="recusar" class="botao botao--secundario">Recusar</button>
+      </div>
+    </form>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="cartao secao-cartao" aria-labelledby="autorizados">
+  <h2 id="autorizados">Familiares autorizados</h2>
+  {% for aut, form in ativas %}
+    <div class="acao-bloco">
+      <p><strong>{{ aut.familiar.nome }}</strong> ({{ aut.get_parentesco_display|lower }}) · autorizado em {{ aut.respondida_em|date:"d/m/Y" }}</p>
+      <form method="post" action="{% url 'usuarios:alterar_permissoes' aut.pk %}">
+        {% csrf_token %}
+        <fieldset class="escolhas">
+          <legend>Além de ver as consultas, {{ aut.familiar.get_short_name }} pode:</legend>
+          {% include "partials/campo_marcar.html" with campo=form.pode_agendar %}
+          {% include "partials/campo_marcar.html" with campo=form.pode_cancelar %}
+        </fieldset>
+        <button type="submit" class="botao botao--secundario botao--pequeno">Salvar permissões<span class="visualmente-oculto"> de {{ aut.familiar.nome }}</span></button>
+      </form>
+      <form method="post" action="{% url 'usuarios:encerrar_autorizacao' aut.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="botao botao--perigo botao--pequeno">Retirar a autorização<span class="visualmente-oculto"> de {{ aut.familiar.nome }}</span></button>
+      </form>
+    </div>
+  {% empty %}
+    <p class="vazio">Nenhum familiar autorizado.</p>
+  {% endfor %}
+</section>
+
+{% if encerradas %}
+<section class="cartao secao-cartao" aria-labelledby="encerradas">
+  <h2 id="encerradas">Pedidos e autorizações anteriores</h2>
+  <ul class="lista-simples">
+    {% for aut in encerradas %}<li>{{ aut.familiar.nome }} — {{ aut.get_status_display }}{% if aut.encerrada_em %} em {{ aut.encerrada_em|date:"d/m/Y" }}{% elif aut.respondida_em %} em {{ aut.respondida_em|date:"d/m/Y" }}{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

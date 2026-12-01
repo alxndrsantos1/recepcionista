@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Abrir horários — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="pagina-cabecalho">
+  <h1>Abrir horários na agenda</h1>
+  <p class="lead">Diga os dias e as horas de atendimento, e o sistema cria todos os horários de uma vez. Horários que já existem não são duplicados.</p>
+</div>
+{% include "clinicas/gestao/_menu.html" %}
+
+<div class="formulario-pagina formulario-pagina--larga">
+  <div class="cartao">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/erros_formulario.html" %}
+      {% include "partials/campo.html" with campo=form.profissional %}
+      <div class="grade-campos">
+        {% include "partials/campo.html" with campo=form.data_inicio %}
+        {% include "partials/campo.html" with campo=form.data_fim %}
+      </div>
+      {% include "partials/campo_escolha.html" with campo=form.dias_semana colunas=True %}
+      <div class="grade-campos">
+        {% include "partials/campo.html" with campo=form.hora_inicio %}
+        {% include "partials/campo.html" with campo=form.hora_fim %}
+      </div>
+      <div class="grade-campos">
+        {% include "partials/campo.html" with campo=form.duracao_minutos %}
+        {% include "partials/campo.html" with campo=form.pausa_minutos %}
+      </div>
+      <p class="campo__ajuda">Exemplo: das 8:00 às 12:00, de 30 em 30 minutos, cria 8 horários por dia (8:00, 8:30, 9:00…).</p>
+      <div class="acoes">
+        <button type="submit" class="botao">Abrir os horários</button>
+        <a class="botao botao--secundario" href="{% url 'clinicas:horarios' %}">Voltar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

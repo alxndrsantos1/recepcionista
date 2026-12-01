@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acesso não permitido — A Recepcionista{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-pagina pagina-erro">
+  <h1>Esta página não é para a sua conta</h1>
+  <p>Algumas páginas são só para pacientes, só para familiares ou só para clínicas.</p>
+  <div class="acoes">
+    <a class="botao" href="{% url 'core:painel' %}">Ir para o meu painel</a>
+    <a class="botao botao--secundario" href="{% url 'core:home' %}">Ir para o início</a>
+  </div>
+</div>
+{% endblock %}
