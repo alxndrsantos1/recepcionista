@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login - A Recepcionista</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="818b88a2-0b39-4561-b504-38c8afdaddaf.png">
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <h1>🟢 A Recepcionista</h1>
+
+    <p class="login-subtitle">
+        Entre na sua conta para acessar o painel.
+    </p>
+
+    <input
+        id="nome"
+        type="text"
+        placeholder="Seu nome"
+    >
+
+    <div class="senha-container">
+
+        <input
+            id="sobrenome"
+            type="text"
+            placeholder="Seu sobrenome"
+        >
+
+    </div>
+
+    <div class="lembrar">
+
+        <label>
+            <input type="checkbox">
+            Lembrar de mim
+        </label>
+
+    </div>
+
+    <button class="entrar-btn" onclick="entrar()">
+        Entrar
+    </button>
+
+    <p class="cadastro-link">
+        Não possui conta?
+
+        <a href="cadastro.html">
+            Criar Conta
+        </a>
+    </p>
+
+</div>
+
+<script>
+
+function mostrarSenha(){
+
+    const senha =
+    document.getElementById("senha");
+
+    if(senha.type === "password"){
+
+        senha.type = "text";
+
+    }else{
+
+        senha.type = "password";
+
+    }
+
+}
+
+function entrar(){
+
+    const nome =
+    document.getElementById("nome").value;
+
+    const sobrenome =
+    document.getElementById("sobrenome").value;
+
+    if(nome === "" || sobrenome === ""){
+
+        alert("Preencha todos os campos.");
+
+        return;
+
+    }
+
+    localStorage.setItem(
+        "usuarioLogado",
+        nome
+    );
+
+    window.location.href =
+    "dashboard.html";
+
+}
+
+</script>
+
+</body>
+</html>

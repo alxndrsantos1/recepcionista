@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Painel - A Recepcionista</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="818b88a2-0b39-4561-b504-38c8afdaddaf.png">
+
+</head>
+
+<body>
+
+    <div class="logo-app">
+
+    <img
+    src="818b88a2-0b39-4561-b504-38c8afdaddaf.png"
+    alt="A Recepcionista"
+    class="logo-dashboard"
+    >
+
+    <div>
+
+        <h2>A Recepcionista</h2>
+
+        <p>
+        Plataforma Inteligente de Atendimento
+        </p>
+
+    </div>
+
+</div>
+
+    <div class="online">
+
+        🟢 Online
+
+    </div>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <h2>
+            🟢 A Recepcionista
+        </h2>
+
+        <ul>
+
+            <li>🏠 Início</li>
+
+            <li>📅 Agendamentos</li>
+
+            <li>🤖 IA</li>
+
+            <li>📊 Relatórios</li>
+
+            <li>⚙ Configurações</li>
+
+        </ul>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <h1>
+            Dashboard
+        </h1>
+
+        <p>
+            Bem-vindo ao painel da Recepcionista.
+        </p>
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+
+                <h2 id="total-agendamentos">0</h2>
+
+                <p>Agendamentos</p>
+
+            </div>
+
+            <div class="dash-card">
+
+                <h2>58</h2>
+
+                <p>Agendamentos</p>
+
+            </div>
+
+            <div class="dash-card">
+
+                <h2>127</h2>
+
+                <p>Clientes</p>
+
+            </div>
+
+        </div>
+
+        <div class="acoes-rapidas">
+
+<button onclick="servicoRapido('Consulta Psicológica')">
+
+🧠 Psicólogo
+
+</button>
+
+<button onclick="servicoRapido('Consulta Online')">
+
+💻 Online
+
+</button>
+
+<button onclick="servicoRapido('Retorno')">
+
+🔄 Retorno
+
+</button>
+
+</div>
+
+        <section class="ia-area">
+
+            <h2>
+                Testar A Recepcionista
+            </h2>
+
+            <div id="ia-chat">
+
+                <div class="ia">
+
+                Olá.
+
+                <br><br>
+
+                Eu sou <strong>A Recepcionista</strong>.
+
+                <br><br>
+
+                Fui criada para organizar agendamentos porque confiar apenas na memória humana costuma gerar histórias interessantes.
+
+                <br><br>
+
+                Diga qual serviço deseja agendar.
+
+            </div>
+
+            </div>
+
+            <div class="chat-input">
+
+                <input
+                type="text"
+                id="pergunta"
+                placeholder="Digite aqui..."
+                >
+
+                <button onclick="respostaIA()">
+                    Enviar
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="agenda-area">
+
+    <h2>
+        Agendamentos Criados
+    </h2>
+
+    <ul id="agenda-lista">
+
+    </ul>
+
+</section>
+
+    </main>
+
+</div>
+
+<script>
+
+let etapa = 0;
+
+let servico = "";
+let nomeCliente = "";
+let data = "";
+let horario = "";
+
+function renderizarAgendamentos(){
+
+    const lista =
+    document.getElementById("agenda-lista");
+
+    lista.innerHTML = "";
+
+    let agendamentos =
+    JSON.parse(
+    localStorage.getItem("agendamentos")
+    ) || [];
+
+    const total =
+    document.getElementById(
+    "total-agendamentos"
+    );
+
+    if(total){
+
+        total.textContent =
+        agendamentos.length;
+
+    }
+
+    agendamentos.forEach(
+    (agendamento,index)=>{
+
+        lista.innerHTML += `
+        <li>
+
+            <strong>
+            👤 ${agendamento.nome || "Cliente"}
+            </strong>
+
+            <br>
+
+            📅 ${agendamento.servico}
+
+            <br>
+
+            🗓 ${agendamento.data}
+
+            <br>
+
+            ⏰ ${agendamento.horario}
+
+            <br><br>
+
+            <button onclick="excluirAgendamento(${index})">
+                ❌ Excluir
+            </button>
+
+        </li>
+        `;
+
+    });
+
+}
+
+function excluirAgendamento(index){
+
+    let agendamentos =
+    JSON.parse(
+    localStorage.getItem("agendamentos")
+    ) || [];
+
+    agendamentos.splice(index,1);
+
+    localStorage.setItem(
+    "agendamentos",
+    JSON.stringify(agendamentos)
+    );
+
+    renderizarAgendamentos();
+
+}
+
+function respostaIA(){
+
+    const pergunta =
+    document.getElementById("pergunta");
+
+    const chat =
+    document.getElementById("ia-chat");
+
+    const texto =
+    pergunta.value;
+
+    if(texto.trim() === ""){
+        return;
+    }
+
+    chat.innerHTML += `
+        <div class="user">
+            ${texto}
+        </div>
+    `;
+
+    const textoMinusculo =
+    texto.toLowerCase();
+
+    const proibidas = [
+
+        "idiota",
+        "burro",
+        "burra",
+        "otario",
+        "otário",
+        "lixo",
+        "fdp",
+        "merda"
+
+    ];
+
+    if(
+
+    proibidas.some(
+    palavra =>
+    textoMinusculo.includes(palavra)
+    )
+
+    ){
+
+    chat.innerHTML += `
+
+    <div class="user">
+    ${texto}
+    </div>
+
+    <div class="ia">
+
+            A criatividade foi notada.
+
+            Mas eu fui programada para agendamentos, não para discutir esse assunto.
+
+            Tente novamente.
+
+    </div>
+
+    `;
+
+    pergunta.value = "";
+
+return;
+
+}
+
+    if(etapa === 0){
+
+    servico = texto;
+
+    chat.innerHTML += `
+        <div class="ia">
+            Antes de continuar, preciso saber quem está tentando bagunçar minha agenda.
+
+            Qual é o seu nome?
+        </div>
+    `;
+
+    etapa = 1;
+
+}
+
+    else if(etapa === 1){
+
+    nomeCliente = texto;
+
+    chat.innerHTML += `
+        <div class="ia">
+            Muito bem, ${nomeCliente}.
+
+            Agora informe a data desejada.
+
+            Prometo não julgar suas escolhas de horário.
+        </div>
+    `;
+
+    etapa = 2;
+
+}
+
+    else if(etapa === 2){
+
+    data = texto;
+
+    chat.innerHTML += `
+        <div class="ia">
+            Perfeito.
+
+            Agora informe o horário.
+
+            Estamos surpreendentemente próximos de concluir isso.
+        </div>
+    `;
+
+    etapa = 3;
+
+}
+
+else if(etapa === 3){
+
+    horario = texto;
+
+    chat.innerHTML += `
+        <div class="ia">
+            Perfeito, ${nomeCliente}! ✅
+
+            Seu agendamento foi criado com sucesso e já está registrado no sistema.
+
+            <br><br>
+
+            👤 Cliente: ${nomeCliente}
+
+            <br>
+
+            📅 Serviço: ${servico}
+
+            <br>
+
+            🗓 Data: ${data}
+
+            <br>
+
+            ⏰ Horário: ${horario}
+
+            <br><br>
+
+            Parabéns.
+
+            Você conseguiu concluir um agendamento sem causar uma falha no sistema.
+
+            Isso já o coloca acima da média.
+        </div>
+    `;
+
+    const novoAgendamento = {
+
+    nome: nomeCliente,
+
+    servico: servico,
+
+    data: data,
+
+    horario: horario
+
+};
+
+let agendamentos =
+JSON.parse(
+localStorage.getItem("agendamentos")
+) || [];
+
+agendamentos.push(
+novoAgendamento
+);
+
+localStorage.setItem(
+"agendamentos",
+JSON.stringify(agendamentos)
+);
+
+renderizarAgendamentos();
+
+etapa = 0;
+
+}
+
+    pergunta.value = "";
+
+}
+
+renderizarAgendamentos();
+
+function servicoRapido(servico){
+
+document.getElementById(
+"pergunta"
+).value = servico;
+
+}
+
+
+</script>
+
+</body>
+
+</html>

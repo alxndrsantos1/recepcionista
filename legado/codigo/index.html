@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>A Recepcionista</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="818b88a2-0b39-4561-b504-38c8afdaddaf.png">
+</head>
+
+<body>
+<header>
+
+    <div class="logo">
+        <span class="logo-icon">🟢</span>
+        A Recepcionista
+    </div>
+
+    <nav>
+
+        <a href="#funcionalidades">Funções</a>
+
+        <a href="#demo">Demo</a>
+
+        <a href="#contato">Contato</a>
+
+        <a href="login.html" class="login-btn">
+            Login
+        </a>
+
+        <a href="planos.html" class="planos-btn">
+            Planos
+        </a>
+
+    </nav>
+
+    <button onclick="darkMode()" class="dark-btn">
+        🌙
+    </button>
+
+</header>
+
+<section class="hero">
+
+    <div class="hero-text">
+
+        <span class="tag">
+            🚀 Atendimento Inteligente
+        </span>
+
+        <h1>
+            A Inteligência Artificial que atende seus clientes por você.
+        </h1>
+
+        <p>
+            Automatize atendimentos, agendamentos e suporte ao cliente com uma plataforma moderna, rápida e disponível 24 horas por dia.
+        </p>
+
+        <div class="hero-buttons">
+
+            <button>
+                Conhecer o Projeto
+            </button>
+
+            <button class="btn-secundario"
+            onclick="window.location.href='dashboard.html'">
+                Abrir a Recepcionista
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="hero-image">
+
+        <div class="mockup">
+
+            <div class="chat-demo">
+
+                <div class="msg ia">
+                    Olá! Como posso ajudar?
+                </div>
+
+                <div class="msg user">
+                    Quero marcar uma consulta.
+                </div>
+
+                <div class="msg ia">
+                    Claro! Qual especialidade?
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="stats">
+
+    <div>
+        <h2>10000+</h2>
+        <p>Atendimentos</p>
+    </div>
+
+    <div>
+        <h2>500+</h2>
+        <p>Empresas</p>
+    </div>
+
+    <div>
+        <h2>24h</h2>
+        <p>Disponível</p>
+    </div>
+
+</section>
+
+<section class="como-funciona">
+
+    <h2>Como Funciona</h2>
+
+    <p class="subtitulo">
+        Simples, rápido e totalmente automatizado.
+    </p>
+
+    <div class="passos">
+
+        <div class="passo">
+
+            <div class="numero">
+                1
+            </div>
+
+            <h3>
+                Cliente envia mensagem
+            </h3>
+
+            <p>
+                O cliente entra em contato através do WhatsApp, aplicativo ou site.
+            </p>
+
+        </div>
+
+        <div class="passo">
+
+            <div class="numero">
+                2
+            </div>
+
+            <h3>
+                A IA realiza o atendimento
+            </h3>
+
+            <p>
+                A Recepcionista entende a necessidade do cliente e fornece respostas instantâneas.
+            </p>
+
+        </div>
+
+        <div class="passo">
+
+            <div class="numero">
+                3
+            </div>
+
+            <h3>
+                Agendamento concluído
+            </h3>
+
+            <p>
+                O horário é reservado automaticamente sem necessidade de atendimento humano.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section id="funcionalidades">
+
+    <h2>Funcionalidades</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>📅 Agendamentos</h3>
+            <p>Marcação automática de horários.</p>
+        </div>
+
+        <div class="card">
+            <h3>🤖 Atendimento IA</h3>
+            <p>Respostas rápidas e inteligentes.</p>
+        </div>
+
+        <div class="card">
+            <h3>📊 Dashboard</h3>
+            <p>Controle completo para empresas.</p>
+        </div>
+
+        <div class="card">
+            <h3>📱 Aplicativo</h3>
+            <p>Acesso de qualquer lugar.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="demo">
+
+    <h2>Demonstração da IA</h2>
+
+    <div class="chat">
+
+        <div id="chat-box">
+
+            <div class="ia">
+                Olá! Como posso ajudar?
+            </div>
+
+        </div>
+
+        <div class="chat-input">
+
+            <input
+                id="mensagem"
+                type="text"
+                placeholder="Digite sua mensagem..."
+            >
+
+            <button onclick="responder()">
+                Enviar
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="beneficios">
+
+    <h2>
+        Por que escolher a Recepcionista?
+    </h2>
+
+    <div class="beneficios-grid">
+
+        <div class="beneficio">
+            ⚡ Atendimento Instantâneo
+        </div>
+
+        <div class="beneficio">
+            📅 Agendamento Inteligente
+        </div>
+
+        <div class="beneficio">
+            🔒 Segurança de Dados
+        </div>
+
+        <div class="beneficio">
+            🌎 Disponível 24 Horas
+        </div>
+
+    </div>
+
+</section>
+
+<section class="jornada">
+
+    <h2>Nossa Jornada</h2>
+
+    <p class="jornada-sub">
+        A evolução da Recepcionista desde a ideia inicial até o sistema funcional.
+    </p>
+
+    <div class="timeline">
+
+        <div class="timeline-card">
+            <h3> Ideia Inicial</h3>
+            <p>
+                Identificamos a necessidade de automatizar atendimentos,
+                agendamentos e suporte ao cliente.
+            </p>
+        </div>
+
+        <div class="timeline-card">
+            <h3> Planejamento</h3>
+            <p>
+                Desenvolvemos a identidade visual e planejamos as funcionalidades
+                principais da plataforma.
+            </p>
+        </div>
+
+        <div class="timeline-card">
+            <h3> Desenvolvimento do Site</h3>
+            <p>
+                Construção da página institucional para apresentar o projeto.
+            </p>
+        </div>
+
+        <div class="timeline-card">
+            <h3> Dashboard</h3>
+            <p>
+                Criação de um painel administrativo para acompanhar atendimentos
+                e agendamentos.
+            </p>
+        </div>
+
+        <div class="timeline-card">
+            <h3> Primeira IA</h3>
+            <p>
+                Desenvolvimento da primeira versão da assistente virtual.
+            </p>
+        </div>
+
+        <div class="timeline-card">
+            <h3> Sistema de Agendamento</h3>
+            <p>
+                Implementação do cadastro automático de horários e serviços.
+            </p>
+        </div>
+
+        <div class="timeline-card">
+            <h3> Persistência de Dados</h3>
+            <p>
+                Os agendamentos passaram a ser salvos localmente.
+            </p>
+        </div>
+
+        <div class="timeline-card destaque">
+            <h3> Próximo Passo</h3>
+            <p>
+                Aplicativo completo com IA inteligente e integração empresarial.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="tecnologias">
+
+    <h2>Tecnologias Utilizadas</h2>
+
+    <div class="tech-grid">
+
+        <div class="tech">
+            HTML5
+        </div>
+
+        <div class="tech">
+            CSS3
+        </div>
+
+        <div class="tech">
+            JavaScript
+        </div>
+
+        <div class="tech">
+            LocalStorage
+        </div>
+
+        <div class="tech">
+            Inteligência Artificial
+        </div>
+
+        <div class="tech">
+            UX/UI Design
+        </div>
+
+    </div>
+
+</section>
+
+<footer id="contato">
+
+    <h3>A Recepcionista</h3>
+
+    <p>
+        Transformando atendimentos através da Inteligência Artificial.
+    </p>
+
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</body>
+</html>

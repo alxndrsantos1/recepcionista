@@ -1,0 +1,9 @@
+# Bibliotecas que o projeto precisa. Instale com:  pip install -r requirements.txt
+Django>=5.2,<5.3
+python-dotenv>=1.0,<2.0
+
+# Usadas na publicação (Render). Não atrapalham o uso no computador de vocês.
+gunicorn>=23.0,<24.0            # servidor web de produção
+whitenoise>=6.7,<7.0            # entrega o CSS, JS e imagens no servidor
+dj-database-url>=2.2,<3.0       # lê o endereço do banco da variável DATABASE_URL
+psycopg[binary]>=3.2,<4.0       # conversa com o PostgreSQL

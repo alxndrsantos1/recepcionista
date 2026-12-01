@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cadastro</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="818b88a2-0b39-4561-b504-38c8afdaddaf.png">
+
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <h1>Criar Conta</h1>
+
+    <input
+        id="nome"
+        type="text"
+        placeholder="Nome"
+    >
+
+    <input
+        id="empresa"
+        type="text"
+        placeholder="Empresa"
+    >
+
+    <input
+        id="email"
+        type="email"
+        placeholder="Email"
+    >
+
+    <input
+        id="senha"
+        type="password"
+        placeholder="Senha"
+    >
+
+    <button onclick="cadastrar()">
+        Criar Conta
+    </button>
+
+</div>
+
+<script>
+
+function cadastrar(){
+
+    const usuario = {
+
+        nome:
+        document.getElementById("nome").value,
+
+        empresa:
+        document.getElementById("empresa").value,
+
+        email:
+        document.getElementById("email").value,
+
+        senha:
+        document.getElementById("senha").value
+
+    };
+
+    localStorage.setItem(
+        "usuario",
+        JSON.stringify(usuario)
+    );
+
+    alert(
+        "Conta criada com sucesso!"
+    );
+
+    window.location.href =
+    "login.html";
+
+}
+
+</script>
+
+</body>
+
+</html>
